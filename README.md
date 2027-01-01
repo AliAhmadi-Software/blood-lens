@@ -105,7 +105,6 @@ The separate paired-build study used 24 workers for the large library and 32 for
 | [Installed Lib](benchmarks/windows-io/lib24.json) | 1,739 | 144.4 | 139.5 |
 | [Workspace Lib](benchmarks/windows-io/libWorkspace24.json) | 1,739 | 71.6 | 69.4 |
 | [Six synthetic services](benchmarks/windows-io/py.json) | 1,200 | 37.5 | 38.3 |
-| [Memechi backend](benchmarks/windows-io/memechi.json) | 118 | 8.2 | 7.7 |
 | [Mixed-language demo](benchmarks/windows-io/demo.json) | 11 | 1.7 | 2.2 |
 
 [Windows I/O study and reproduction commands](benchmarks/windows-io/README.md) · [Original parser validation](benchmarks/README.md#accuracy-checks)

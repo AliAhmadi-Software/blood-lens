@@ -21,7 +21,6 @@ Median wall time in milliseconds. Each row links to the full measurements. `base
 | [Workspace Lib](libWorkspace24.json) | 24 | 111.309 | 104.885 | 71.588 | 69.363 |
 | [Workspace Lib](libWorkspace.json) | 32 | 144.044 | 131.878 | 89.736 | 82.480 |
 | [Synthetic services](py.json) | 32 | 82.954 | 87.737 | 37.456 | 38.348 |
-| [Memechi](memechi.json) | 32 | 67.945 | 67.343 | 8.214 | 7.704 |
 | [Demo](demo.json) | 32 | 39.305 | 41.384 | 1.749 | 2.223 |
 
 Use each row to compare versions at the same worker count. The smaller datasets show mixed results. Dispatching many small jobs can cost more than it saves. The 32-worker workspace baseline also had one 2,819 ms fresh outlier. It is included in the raw data.

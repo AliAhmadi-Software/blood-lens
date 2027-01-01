@@ -12,12 +12,11 @@ See the [Windows I/O study](windows-io/README.md) for current directory timings.
 | --- | ---: | ---: | ---: | ---: |
 | CPython 3.13.2 Lib | 256.745 | 251.908 | 212.349 | 207.055 |
 | 1,200 synthetic Python files | 197.039 | 198.234 | 147.479 | 144.737 |
-| Memechi backend | 69.173 | 59.369 | 24.499 | 13.519 |
 | Mixed-language demo | 57.185 | 60.064 | 3.320 | 3.795 |
 
 The previous local v5 executable ran in fast mode with parser fallback. The v6 build used only Blood for parsing. Both read the same directories. Each round alternated version and mode order. Two idle batch processes remained open between requests. The v5 executable was used only for comparison and is not required by this repository.
 
-Small differences are within the variation seen between sessions. Memechi showed the clearest gain in batch mode. The larger synthetic workload was slightly slower on fresh launch.
+Small differences are within the variation seen between sessions. The larger synthetic workload was slightly slower on fresh launch.
 
 ## Independent runs with stage timings
 
@@ -29,7 +28,6 @@ These nine-round runs were recorded separately from the paired study. The varyin
 | [CPython Lib](lib64.json) | 64 | 1,739 | 34,227,690 | 341.542 | 270.311 | 0/9 |
 | [CPython Lib, ustar](archive.json) | 16 | 1,739 | 34,227,690 | 171.169 | 94.985 | 7/9 |
 | [Synthetic services](py.json) | 32 | 1,200 | 240,259 | 210.378 | 158.610 | 0/9 |
-| [Memechi](memechi.json) | 32 | 118 | 994,049 | 77.483 | 17.975 | 9/9 |
 | [Demo](demo.json) | 32 | 11 | 1,041 | 59.041 | 3.180 | 9/9 |
 
 Fresh time covers process launch through exit. Batch time runs from sending a scan request to receiving its completion line. Both include writing the full TSV. Each scan starts without application results, source bytes or a graph. The operating system file cache was left intact. No inference about cold storage latency should be drawn from these numbers.
@@ -42,7 +40,7 @@ The uncompressed archive was 35,592,192 bytes. Creating it from an existing list
 
 The reference was a saved strict-mode report from the previous implementation. Comparisons sorted the complete rows, preserving duplicate evidence and empty columns. The SHA-256 input is the sorted nonempty lines joined by LF without a trailing newline. Repeated-run hashes establish determinism. The reference comparison and independent checks below address correctness.
 
-- All 2,963 Memechi records, 8,347 synthetic records and 44 demo records matched. Memechi yielded 423 internal edges, two cycles, 198 HTTP routes and two WebSocket routes. The synthetic input yielded 295 routes and ten client candidates with six resolved matches.
+- All 8,347 synthetic records and 44 demo records matched. The synthetic input yielded 295 routes and ten client candidates with six resolved matches.
 - The CPython scan produced 103,400 records, 9,694 edges and 23 cycles. Both versions skipped the same three non-UTF-8 test fixtures. Both included the same 105 oversized-evidence warnings. The dependency and cycle records matched.
 - Only `test/test_compile.py` differed. The previous result marked a syntax error, counted 908 calls and omitted four classes. CPython 3.13.2 parsed the file and confirmed 904 calls under the scanner convention of excluding direct decorator calls. It also confirmed the class declarations at lines 2132, 2193, 2270 and 2593. The new report contains those four definitions and the corrected file record.
 - Separate checks matched the saved reports for 103 Python test files and 531 files across Starlette, FastAPI, Pydantic, Alembic and SQLAlchemy. The checked-in tests include independently asserted examples and complete demo and synthetic report digests.
@@ -57,12 +55,11 @@ Use the [build instructions](../README.md#build) first. Node.js 24 was used for 
 node tools/generate.cjs ../store
 node tools/benchmark.cjs ../results py ../store 9 32
 node tools/benchmark.cjs ../results demo examples/demo 9 32
-node tools/benchmark.cjs ../results memechi ../memechi-backend 9 32
 node tools/benchmark.cjs ../results lib C:\Python313\Lib 9 32 py
 node tools/benchmark.cjs ../results lib64 C:\Python313\Lib 9 64 py
 ```
 
-The library was CPython 3.13.2 for Windows with its tests installed. Local installation contents and line endings matter. The backend checkout was [Memechi at 315f42f](https://github.com/AliAhmadi-Software/memechi-backend/tree/315f42fbeb077adbeb894f31035c75cb3635b40179e6ae798f4500a3a5b813a4). No application code from either input is distributed here.
+The library was CPython 3.13.2 for Windows with its tests installed. Local installation contents and line endings matter. The library sources are not distributed here.
 
 To compare exactly the same set of library files in a tar, include both successful and skipped paths. Use only a trusted report and input directory.
 
