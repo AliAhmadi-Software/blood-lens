@@ -3,8 +3,8 @@ const path = require('node:path')
 const assert = require('node:assert/strict')
 const {execFileSync} = require('node:child_process')
 const {createHash} = require('node:crypto')
-const [installed, workspace, out] = process.argv.slice(2)
-if (!out) throw Error('Usage: node tools/profile-io.cjs INSTALLED WORKSPACE OUTPUT')
+const [installed, workspace, out, width = '24'] = process.argv.slice(2)
+if (!out || !['1', '24'].includes(width)) throw Error('Usage: node tools/profile-io.cjs INSTALLED WORKSPACE OUTPUT [1|24]')
 const ref = require('../benchmarks/lib.json')
 const exe = path.resolve(__dirname, '../bin/blood-lens.exe')
 const report = path.resolve(out, 'profile.tsv')
@@ -15,9 +15,10 @@ for (let pair = 0; pair < 8; pair++) {
   if (pair % 2) order.reverse()
   for (const [location, root] of order) {
     const status = execFileSync(exe, [path.resolve(root), report, 'py', 'profile'], {
-      windowsHide: true, encoding: 'utf8', timeout: 60000, env: {...process.env, BLOOD_THREADS: '24'}
+      windowsHide: true, encoding: 'utf8', timeout: 60000, env: {...process.env, BLOOD_THREADS: width}
     }).trim().split('\t')
     assert.equal(status[0], 'scan')
+    assert.equal(+status[10], +width)
     for (const i of [4, 5, 11]) assert.equal(+status[i], 0)
     const evidence = fs.readFileSync(report, 'utf8').split('\n').filter(Boolean).sort()
     assert.equal(createHash('sha256').update(evidence.join('\n')).digest('hex'), ref.sha256)
@@ -41,4 +42,4 @@ for (let pair = 0; pair < 8; pair++) {
     console.log(pair, location, sample.internalMs, sample.open.medianUs, sample.read.medianUs, sample.timedOpens)
   }
 }
-fs.writeFileSync(path.join(out, 'profile.json'), JSON.stringify({workers: 24, samples}, null, 2) + '\n')
+fs.writeFileSync(path.join(out, 'profile.json'), JSON.stringify({workers: +width, samples}, null, 2) + '\n')
