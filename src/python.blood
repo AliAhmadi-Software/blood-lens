@@ -1,0 +1,291 @@
+namespace lens
+// Streaming lexical recognizer. Collect evidence as spans close, preserving
+// one-based source lines. On an unsupported structure keep the prior facts.
+struct Scope { end: u8, client:u64=0, row:u32=0, call_at:u64=0, generic:bool=false, quote:u8=0, triple:bool=false }
+fn letter(c:u8) -> bool {
+    (c>=65 && c<=90) || (c>=97 && c<=122) || c==95
+}
+fn digit(c:u8) -> bool { c>=48 && c<=57 }
+fn token_byte(c:u8) -> bool { letter(c) || digit(c) }
+fn non_function(v:str) -> bool {
+    v=="if" || v=="elif" || v=="return" || v=="yield" || v=="while" || v=="for" ||
+    v=="in" || v=="and" || v=="or" || v=="not" || v=="is" || v=="as" || v=="with" ||
+    v=="await" || v=="except" || v=="raise" || v=="from" || v=="else" || v=="assert" ||
+    v=="del" || v=="lambda"
+}
+fn is_client_method(v:str) -> bool {
+    v=="get" || v=="post" || v=="delete" || v=="put" || v=="patch" ||
+    v=="head" || v=="options" || v=="connect" || v=="ws_connect" || v=="create_connection"
+}
+fn api_facts(s:str,a:u64,b:u64,row:u32,top:bool,assigned:bool,mut facts:Vec<Fact>) -> bool {
+    if b<=a { return true }
+    let raw=s[a..b].trim()
+    if raw.is_empty() { return true }
+    if raw.len()>8192 { return true }
+    if raw.starts_with("@") && raw.contains("(") && raw.ends_with(")") {
+        facts.push(Fact { k:12,row,v:raw[1..raw.len()].trim() })
+    } else if raw.contains("include_router") {
+        if raw.contains(".include_router(") && raw.ends_with(")") && !assigned && cut(raw,"(").0.ends_with(".include_router") {
+            facts.push(Fact { k:11,row,v:raw.clone() })
+        }
+    } else if assigned && (top || raw.contains("FastAPI(") || raw.contains("Flask(")) {
+        facts.push(Fact { k:13,row,v:raw.clone() })
+    }
+    true
+}
+fn parse_python(s:str,active:bool,mut facts:Vec<Fact>,mut detail:Samples) -> Option<u64> {
+    let clients=active && (s.contains("requests") || s.contains("httpx") || s.contains("aiohttp") || s.contains("websocket"))
+    let remark:u64=0
+    let size = s.len()
+    let stack:Vec<Scope> = []
+    let i:u64=if s.starts_with("\u{feff}") {3} else {0}
+    let row:u32=1
+    let calls:u64=0
+    let quote:u8=0
+    let triple=false
+    let fmt=false
+    let decl:u32=0
+    let head=false
+    let start=true
+    let statement:u64=0
+    let at_row:u32=0
+    let lhs_type=false
+    let assigned=false
+    let top=false
+    let content_end:u64=0
+    let decorator=false
+    let pattern=false
+    let subject=false
+    let pattern_calls:u64=0
+    let callable=false
+    let header=false
+    let header_colon=false
+    let prev:u8=0
+    let name:u64=0
+    let stop:u64=0
+    let im:u32=0
+    let relative=false
+    let future=false
+    let wrapped=false
+    while i<size {
+        let c=s.byte(i)
+        if quote!=0 {
+            if c==92 {
+                i=i+1
+                if i<size && s.byte(i)==10 { row=row+1 }
+                if i<size && fmt && s.byte(i)==123 { continue }
+                i=i+1
+                continue
+            }
+            if c==10 && i>=2 && s.byte(i-1)==13 && s.byte(i-2)==92 { row=row+1; i=i+1; continue }
+            if c==10 { if !triple { detail.reason=3; return .None }; row=row+1 }
+            if c==quote && (!triple || (i+2<size && s.byte(i+1)==c && s.byte(i+2)==c)) {
+                if triple { i=i+2 }
+                content_end=i+1; quote=0; fmt=false; callable=true; prev=34
+            } else if fmt && c==123 {
+                if i+1<size && s.byte(i+1)==123 { i=i+1 }
+                else {
+                    stack.push(Scope {end:125,quote,triple})
+                    quote=0; fmt=false; callable=false; prev=123
+                }
+            }
+            i=i+1; continue
+        }
+        if c==32 || c==9 || c==13 || c==12 { i=i+1; continue }
+        if c==35 { if stack.is_empty() { remark=i }; while i<size && s.byte(i)!=10 { i=i+1 }; continue }
+        if c==92 {
+            i=i+1
+            if i<size && s.byte(i)==13 { i=i+1 }
+            if i>=size || s.byte(i)!=10 { detail.reason=4; return .None }
+            i=i+1; row=row+1; continue
+        }
+        if c==10 || c==59 {
+            if c==10 {
+                row=row+1
+            }
+            if stack.is_empty() && !wrapped {
+                if header && !header_colon {
+                    // A balanced declaration with no suite is not a definition.
+                    if !facts.is_empty() {
+                        let k=facts[facts.len()-1].k
+                        if k==9 || k==10 { let _ = try facts.pop() }
+                    }
+                    detail.reason=21; return .None
+                }
+                header=false; header_colon=false
+                if !start && i-statement>8192 {
+                    if top && assigned {
+                        if content_end<=statement+8192 { detail.reason=5; return .None }
+                        facts.push(Fact { k:15,row:at_row,v:"" })
+                    }
+                }
+                if decl!=0 || head || (im!=0 && im!=2 && im!=6) || prev==61 { detail.reason=6; return .None }
+                if active && !start && !api_facts(s,statement,if remark>statement {remark} else {i},at_row,top,assigned,mut facts) { detail.reason=1; return .None }
+                remark=0; pattern=false; subject=false; pattern_calls=0
+                im=0; start=true; decorator=false; callable=false; prev=0
+            }
+            i=i+1; continue
+        }
+        if c==0 || c==36 || c==96 || c==63 { detail.reason=7; return .None }
+        if start {
+            statement=i; decorator=c==64; at_row=row
+            top=i==0 || s.byte(i-1)==10
+            assigned=false; lhs_type=false
+        }
+        if decorator && stack.is_empty() && (c==58 || c==61) { decorator=false }
+        if c==61 && stack.is_empty() && (i+1==size || s.byte(i+1)!=61) {
+            if lhs_type && !assigned && prev==95 && calls>0 {
+                let left=s[statement+4..i].trim()
+                if left.starts_with("(") && left.contains(").") { calls=calls-1 }
+            }
+            assigned=true
+        }
+        content_end=i+1
+        // Import state: module, delimiter, alias, from-source, import keyword, wildcard.
+        if im!=0 {
+            if c==40 && relative && im==1 && !wrapped { wrapped=true; i=i+1; continue }
+            if c==41 && wrapped && (im==1 || im==2) { wrapped=false; im=6; i=i+1; continue }
+            if c==42 && relative && im==1 { im=6; i=i+1; continue }
+            if c==44 && im==2 { im=1; i=i+1; continue }
+            if !letter(c) && !(c==46 && im==4) { detail.reason=9; return .None }
+            let a=i
+            while i<size && (token_byte(s.byte(i)) || s.byte(i)==46) { i=i+1 }
+            let word=s[a..i]
+            if im==5 && word=="import" { im=1; continue }
+            if im==2 && word=="as" { im=3; continue }
+            if im==3 {
+                if active && !future && !facts.is_empty() { let last=facts.len()-1; facts[last].alias=word.clone() }
+                im=2; continue
+            }
+            if im==4 {
+                future=word=="__future__"
+                if !future { facts.push(Fact { k:3,row,v:word.clone() }) }
+                im=5; continue
+            }
+            if im!=1 { detail.reason=10; return .None }
+            if !future { facts.push(Fact { k:if relative { 8 } else { 2 },row,v:word.clone() }) }
+            im=2; continue
+        }
+        if letter(c) || c>=128 {
+            let a=i
+            if c<128 { i=i+1 }
+            while i<size {
+                let b=s.byte(i)
+                if token_byte(b) { i=i+1; continue }
+                if b<128 { break }
+                let cp=std.text.scalar_at(s,i)
+                if cp>=1114112 || (cp>=55296 && cp<=57343) { detail.reason=7; return .None }
+                if !std.text.is_alphabetic(std.text.Char(cp)) &&
+                    !(i>a && ((cp>=768 && cp<=879) || (cp>=917760 && cp<=917999) || std.text.is_alphanumeric(std.text.Char(cp)))) {
+                    detail.reason=7; return .None
+                }
+                i=i+std.text.scalar_len(b)
+            }
+            let n=i-a
+            if start && n==4 && c==116 && s[a..i]=="type" {
+                let j=i
+                while j<size && (s.byte(j)==32 || s.byte(j)==9) { j=j+1 }
+                lhs_type=j<size && (s.byte(j)==40 || letter(s.byte(j)))
+            }
+            if decl!=0 {
+                if non_function(s[a..i]) { detail.reason=12; return .None }
+                facts.push(Fact {k:decl,row,v:s[a..i].clone()})
+                decl=0; head=true; header=true; callable=false; prev=95; continue
+            }
+            if n==3 && c==100 && s[a..i]=="def" { decl=10 }
+            if n==5 && c==99 && s[a..i]=="class" { decl=9 }
+            // Soft keywords can also name functions. Delay the call correction
+            // until a top-level colon confirms a match or case header.
+            if start && ((n==4 && c==99 && s[a..i]=="case") || (n==5 && c==109 && s[a..i]=="match")) {
+                let j=i
+                while j<size && (s.byte(j)==32 || s.byte(j)==9) { j=j+1 }
+                pattern=c==99 && j<size && s.byte(j)!=61 && s.byte(j)!=46
+                subject=c==109 && j<size && s.byte(j)==40
+            }
+            if pattern && stack.is_empty() && n==2 && s[a..i]=="if" { pattern=false }
+            if n==6 && c==105 && s[a..i]=="import" { im=1; relative=false; future=false }
+            if n==4 && c==102 && s[a..i]=="from" && (start || prev==58) {
+                im=4; relative=true; future=false
+            }
+            start=false; name=a; stop=i; prev=95; callable=decl==0
+            continue
+        }
+        start=false
+        if decl!=0 { detail.reason=12; return .None }
+        if c==34 || c==39 {
+            quote=c
+            triple=i+2<size && s.byte(i+1)==c && s.byte(i+2)==c
+            fmt=false
+            if prev==95 && stop==i && i-name<=2 {
+                fmt=s.byte(name)==70 || s.byte(name)==102 || s.byte(i-1)==70 || s.byte(i-1)==102
+            }
+            if triple { i=i+2 }
+            i=i+1; continue
+        }
+        if (c==44 && (prev==40 || prev==44)) || (prev==61 && (c==41 || c==93 || (c==125 && (stack.is_empty() || stack[stack.len()-1].quote==0)) || c==44)) {
+            detail.reason=22
+        }
+        if c==40 || c==91 || c==123 {
+            if head && c!=40 && c!=91 { detail.reason=13; return .None }
+            let call_at:u64=0
+            let client:u64=0
+            if c==40 && callable && !head {
+                if prev!=95 || !non_function(s[name..stop]) {
+                    call_at=if prev==95 { name+1 } else { i+1 }
+                    if !(decorator && stack.is_empty()) {
+                        calls=calls+1
+                        if pattern || (subject && name==statement && stack.is_empty() && prev==95) { pattern_calls=pattern_calls+1 }
+                        if clients && prev==95 {
+                            let a=name
+                            while a>0 && (token_byte(s.byte(a-1)) || s.byte(a-1)==46) { a=a-1 }
+                            if i-a<128 && (a==name || is_client_method(s[name..stop])) { client=a+1 }
+                        }
+                    }
+                    else { decorator=false }
+                }
+            }
+            let generic=head && c==91
+            head=false
+            let closing:u8=if c==40 {41} else if c==91 {93} else {125}
+            stack.push(Scope {end:closing,generic,call_at,client,row})
+            if stack.len()>256 { detail.reason=14; return .None }
+            callable=false
+        } else if c==41 || c==93 || c==125 {
+            if stack.is_empty() { detail.reason=15; return .None }
+            let scope=stack.pop() ?? Scope {end:0}
+            if c!=scope.end { detail.reason=16; return .None }
+            if scope.call_at>0 && i+2-scope.call_at>8192 {
+                facts.push(Fact { k:15,row:scope.row,v:"" })
+                if calls>0 { calls=calls-1 }
+            } else if scope.client>0 {
+                facts.push(Fact { k:11,row:scope.row,v:s[scope.client-1..i+1].clone() })
+            }
+            if scope.generic { head=true }
+            if scope.quote!=0 { quote=scope.quote; triple=scope.triple; fmt=true }
+            callable= !scope.generic
+        } else {
+            if c==58 && prev==95 && name==statement && s[name..stop]=="if" { detail.reason=22; return .None }
+            if stack.is_empty() && c==58 {
+                if pattern_calls<=calls { calls=calls-pattern_calls }
+                pattern=false; subject=false; pattern_calls=0
+            }
+            if header && stack.is_empty() && c==58 { header_colon=true }
+            if head && c!=58 { detail.reason=17; return .None }
+            head=false
+            if c==58 && !stack.is_empty() && stack[stack.len()-1].quote!=0 {
+                // The rest of a format specifier is literal until a brace.
+                // Re-enter the f-string so nested replacement fields get scanned.
+                let scope=stack.pop() ?? Scope {end:0}
+                quote=scope.quote; triple=scope.triple; fmt=true
+                i=i+1; continue
+            }
+            callable=false
+        }
+        prev=c; i=i+1
+    }
+    if (header && !header_colon) || quote!=0 || !stack.is_empty() || wrapped || (im!=0 && im!=2 && im!=6) ||
+        decl!=0 || head || prev==61 { detail.reason=19; return .None }
+    if !start && top && assigned && size-statement>8192 { facts.push(Fact {k:15,row:at_row,v:""}) }
+    if active && !start && !api_facts(s,statement,if remark>statement {remark} else {size},at_row,top,assigned,mut facts) { detail.reason=1; return .None }
+    .Some(calls)
+}

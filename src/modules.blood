@@ -1,0 +1,125 @@
+namespace lens
+// Lexical tokens are byte offsets. Only materialize strings that become evidence.
+struct Token { start:u64, end:u64, row:u32, kind:u8 }
+fn token_is(s:str, t:Token, value:str) -> bool {
+    t.end-t.start==value.len() && s[t.start..t.end]==value
+}
+fn module_fact(s:str,t:Token,k:u32,mut out:Vec<Fact>) {
+    let v=s[t.start+1..t.end-1]
+    if v.is_empty() || v.contains("\\") || v.contains("\n") || v.contains("\t") || v.contains("\r") {
+        out.push(Fact { k:7, row:t.row, v:"" })
+    } else {
+        out.push(Fact { k, row:t.row, v:v.clone() })
+    }
+}
+fn parse_modules(s:str, lang:u32, mut out:Vec<Fact>) -> u32 {
+    let n=s.len()
+    let i:u64=0
+    let row:u32=1
+    let tokens:Vec<Token> = []
+    let regex=true
+    let error:u32=0
+    while i<n {
+        let c=s.byte(i)
+        let start=i
+        let line=row
+        i=i+1
+        if c==10 { row=row+1; continue }
+        if c<=32 { continue }
+        if c==47 && i<n && s.byte(i)==47 {
+            while i<n && s.byte(i)!=10 { i=i+1 }
+            continue
+        }
+        if c==47 && i<n && s.byte(i)==42 {
+            i=i+1
+            while i+1<n && !(s.byte(i)==42 && s.byte(i+1)==47) {
+                if s.byte(i)==10 { row=row+1 }
+                i=i+1
+            }
+            if i+1>=n { error=30; break }
+            i=i+2
+            continue
+        }
+        if c==47 && lang==3 && regex && i<n && s.byte(i)!=62 {
+            let at=i
+            let bracket=false
+            while at<n && s.byte(at)!=10 {
+                let b=s.byte(at)
+                at=at+1
+                if b==92 { at=at+1; continue }
+                if b==91 { bracket=true }
+                if b==93 { bracket=false }
+                if b==47 && !bracket { i=at; break }
+            }
+            if i!=start+1 { regex=false; continue }
+        }
+        let kind=c
+        if letter(c) || c==36 || digit(c) || c>=128 {
+            while i<n && (token_byte(s.byte(i)) || s.byte(i)==36 || s.byte(i)>=128) { i=i+1 }
+            kind=1
+            regex=i-start==6 && s[start..i]=="return"
+        } else if c==34 || c==39 || c==96 {
+            let closed=false
+            while i<n {
+                let b=s.byte(i)
+                i=i+1
+                if b==c { closed=true; break }
+                if b==10 { row=row+1; if c!=96 { break } }
+                if b==92 && i<n && !(c==96 && lang==1) {
+                    if s.byte(i)==10 { row=row+1 }
+                    i=i+1
+                }
+            }
+            if !closed { error=31; continue }
+            kind=if c==96 && lang==3 { 3 } else { 2 }
+            regex=false
+        } else { regex=c==61 || c==40 || c==44 || c==58 || c==91 || c==33 || c==59 || c==123 }
+        tokens.push(Token {start,end:i,row:line,kind})
+    }
+    let count=tokens.len()
+    let depth:u64=0
+    for j in 0..count {
+        let t=tokens[j]
+        if t.kind==123 { depth=depth+1 }
+        if t.kind==125 {
+            if depth==0 { error=32 } else { depth=depth-1 }
+        }
+        if t.kind!=1 || j+1>=count { continue }
+        let importing=token_is(s,t,"import")
+        let next=tokens[j+1]
+        if lang==1 {
+            if !importing || depth!=0 { continue }
+            let group=next.kind==40
+            let k=j+1
+            while k<count && tokens[k].kind!=41 {
+                if tokens[k].kind==2 {
+                    module_fact(s,tokens[k],1,mut out)
+                    if !group { break }
+                } else if !group && k>j+2 { break }
+                k=k+1
+            }
+            continue
+        }
+        if j>0 && tokens[j-1].kind==46 { continue }
+        if next.kind==40 && (importing || token_is(s,t,"require")) {
+            if j+3<count && tokens[j+2].kind==2 && (tokens[j+3].kind==41 || tokens[j+3].kind==44) {
+                module_fact(s,tokens[j+2],if importing {6} else {5},mut out)
+            } else { out.push(Fact { k:7,row:t.row,v:"" }) }
+            continue
+        }
+        if depth!=0 { continue }
+        if importing && next.kind==2 { module_fact(s,next,4,mut out); continue }
+        if (importing && next.kind!=46) || (token_is(s,t,"export") && (next.kind==123 || next.kind==42)) {
+            let k=j+1
+            while k+1<count && tokens[k].kind!=59 {
+                if tokens[k].kind==2 || (k>j+1 && (token_is(s,tokens[k],"import") || token_is(s,tokens[k],"export"))) { break }
+                if token_is(s,tokens[k],"from") && tokens[k+1].kind==2 {
+                    module_fact(s,tokens[k+1],4,mut out); break
+                }
+                k=k+1
+            }
+        }
+    }
+    if depth!=0 { return 32 }
+    error
+}

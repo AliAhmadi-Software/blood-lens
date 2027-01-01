@@ -1,0 +1,6 @@
+Package {
+    name: "lens"
+    version: "0.6.0"
+    entry: "lens.main"
+    ffi: Ffi { symbols: ["ffi_*"] }
+}
