@@ -6,19 +6,41 @@
 #include <string.h>
 
 // 0xffffffff = retry with the ordinary runtime. A full buffer is inconclusive.
-uint32_t ffi_read(const uint8_t *path, size_t n, uint8_t *dst, size_t cap) {
+static inline uint32_t read_source(const uint8_t *path, size_t n, uint8_t *dst,
+                                   size_t cap, uint64_t *open_ns,
+                                   uint64_t *read_ns, uint64_t *close_ns) {
+    LARGE_INTEGER a, b, c, d, hz;
     wchar_t wide[1024];
     if (!n || n>=1024 || !cap || cap>UINT32_MAX || memchr(path,0,n)) return UINT32_MAX;
     int len=MultiByteToWideChar(CP_UTF8,MB_ERR_INVALID_CHARS,(const char*)path,(int)n,wide,1023);
     if(!len) return UINT32_MAX;
     wide[len]=0;
+    if (open_ns) QueryPerformanceCounter(&a);
     HANDLE h=CreateFileW(wide,FILE_READ_DATA,FILE_SHARE_READ|FILE_SHARE_WRITE|FILE_SHARE_DELETE,
                           NULL,OPEN_EXISTING,FILE_FLAG_SEQUENTIAL_SCAN,NULL);
     if(h==INVALID_HANDLE_VALUE) return UINT32_MAX;
+    if (open_ns) QueryPerformanceCounter(&b);
     DWORD count=0;
     BOOL ok=ReadFile(h,dst,(DWORD)cap,&count,NULL);
+    if (open_ns) QueryPerformanceCounter(&c);
     CloseHandle(h);
+    if (open_ns) {
+        QueryPerformanceCounter(&d);
+        QueryPerformanceFrequency(&hz);
+        *open_ns  = (b.QuadPart-a.QuadPart)*1000000000ULL/hz.QuadPart;
+        *read_ns  = (c.QuadPart-b.QuadPart)*1000000000ULL/hz.QuadPart;
+        *close_ns = (d.QuadPart-c.QuadPart)*1000000000ULL/hz.QuadPart;
+    }
     return ok ? count : UINT32_MAX;
+}
+
+uint32_t ffi_read(const uint8_t *path, size_t n, uint8_t *dst, size_t cap) {
+    return read_source(path,n,dst,cap,NULL,NULL,NULL);
+}
+
+uint32_t ffi_timed_read(const uint8_t *path, size_t n, uint8_t *dst, size_t cap,
+                        uint64_t *open_ns, uint64_t *read_ns, uint64_t *close_ns) {
+    return read_source(path,n,dst,cap,open_ns,read_ns,close_ns);
 }
 
 // FindFirstFileExW returns the logical size with each name. No second stat.

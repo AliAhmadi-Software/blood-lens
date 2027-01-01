@@ -5,23 +5,23 @@ namespace lens
 // drain already queued jobs even after close. No state survives a request.
 struct Lane { files:Vec<Slot> = [], modules:Vec<str> = [], ok:bool=true }
 
-fn read_job(root:str, move job:Job) -> Slot needs { WinIO, std.sys.Fs, std.sys.Clock } {
+fn read_job(root:str, timing:bool, move job:Job) -> Slot needs { WinIO, std.sys.Fs, std.sys.Clock } {
     let t=std.time.Timer.start()
     let x=Slot { path:move job.path,lang:job.lang,hint:job.size,mode:3 }
-    let data=load_source("$root/${x.path}",true,x.hint)
+    let data=load_source("$root/${x.path}",true,x.hint,timing,mut x.samples)
     x.samples.read_ns=t.elapsed_ns()
     if data is .Some(body) {
         if body.len()<=4194304 { x.text=move body; analyze(mut x) }
     }
     move x
 }
-fn consume(root:str, py:bool, jobs:std.sync.Channel<Job>, dirs:std.sync.Atomic<i64>, mut lane:Lane)
+fn consume(root:str, py:bool, timing:bool, jobs:std.sync.Channel<Job>, dirs:std.sync.Atomic<i64>, mut lane:Lane)
     needs { WinIO, std.sys.Fs, std.sys.Clock } {
     while true {
         let next:Option<Job> = try jobs.recv()
         let .Some(item)=next else { break }
         if item.lang!=0 {
-            lane.files.push(read_job(root,move item))
+            lane.files.push(read_job(root,timing,move item))
             continue
         }
         let d=Folder { prefix:move item.path }
@@ -44,7 +44,7 @@ fn consume(root:str, py:bool, jobs:std.sync.Channel<Job>, dirs:std.sync.Atomic<i
         if dirs.fetch_add(-1,.AcqRel)==1 { jobs.close() }
     }
 }
-fn pipeline(root:str, py:bool, mut slots:Vec<Slot>, mut mods:Map<str,str>) -> bool
+fn pipeline(root:str, py:bool, timing:bool, mut slots:Vec<Slot>, mut mods:Map<str,str>) -> bool
     needs { WinIO,std.sys.Fs,std.tasks.Tasks,std.sys.Clock } {
     let jobs=std.sync.Channel.unbounded<Job>()
     let dirs=std.sync.Atomic.new<i64>(1)
@@ -53,7 +53,7 @@ fn pipeline(root:str, py:bool, mut slots:Vec<Slot>, mut mods:Map<str,str>) -> bo
     let width=std.tasks.Tasks.width()
     for _ in 0..width { lanes.push(Lane {}) }
     std.tasks.par_for_chunks_mut<Lane>(mut lanes.items.slice_mut(0,width),1) { _, mut chunk =>
-        for lane in mut chunk { consume(root,py,jobs,dirs,mut lane) }
+        for lane in mut chunk { consume(root,py,timing,jobs,dirs,mut lane) }
     }
     std.sync.Channel.release(move jobs)
     let total:u64=0

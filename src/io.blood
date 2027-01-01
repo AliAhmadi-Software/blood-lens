@@ -4,14 +4,24 @@ shareable extern service WinIO {
     fn find(path:[u8]) -> u64 = "ffi_find"
     fn find_end(h:u64) = "ffi_find_end"
     fn find_next(h:u64,mut b:[u8],mut size:u64,mut attr:u32) -> u32 = "ffi_find_next"
+    fn timed_read(path:[u8],mut dst:[u8],mut opened:u64,mut copied:u64,mut closed:u64) -> u32 = "ffi_timed_read"
     fn read(path:[u8],mut dst:[u8]) -> u32 = "ffi_read"
 }
-fn load_source(path:str, native:bool, hint:u64) -> Option<str> needs { WinIO,std.sys.Fs } {
+fn load_source(path:str, native:bool, hint:u64, timing:bool, mut sample:Samples) -> Option<str> needs { WinIO,std.sys.Fs } {
     if native && hint<=4194304 {
         let buf=std.bytes.Bytes.new()
         let cap=hint+1
         buf.resize(cap,0)
-        let n=WinIO.read(path,mut buf.slice_mut(0,cap)).to_u64()
+        let n=if timing {
+            let opened:u64=0
+            let copied:u64=0
+            let closed:u64=0
+            let bytes=WinIO.timed_read(path,mut buf.slice_mut(0,cap),mut opened,mut copied,mut closed)
+            sample.open_ns=opened
+            sample.copy_ns=copied
+            sample.close_ns=closed
+            bytes.to_u64()
+        } else { WinIO.read(path,mut buf.slice_mut(0,cap)).to_u64() }
         if n<cap {
             buf.truncate(n)
             return try std.bytes.Bytes.into_str(move buf)

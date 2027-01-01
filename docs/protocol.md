@@ -40,3 +40,13 @@ Import kinds are Go (1), Python import (2), Python from (3), JS static import or
 An unresolved N record ends in a single status field instead of the two target fields. Values are `dynamic`, `unmatched`, or `ambiguous`. HTTP and WEBSOCKET are distinct. A match is inferred statically from host, method and path. It does not show that a request occurred.
 
 Use E records to build both incoming and outgoing adjacency lists. Keep I records for source links, C records for cycles and R/N records for the service view. Render fields as text and resolve paths relative to the selected root.
+
+## Optional file timing
+
+With `profile` the scanner writes `OUT.tsv.profile` after the normal status line. For a one-shot scan wait for successful process exit before reading it. Each line contains a project-relative path followed by seven tab-separated numbers.
+
+```text
+path  sourceNs  parseNs  resolveNs  reasonCode  openNs  readNs  closeNs
+```
+
+The last three columns are populated for direct, uncached Windows directory scans and are zero when unavailable. They time CreateFileW, ReadFile and CloseHandle separately. They are included in sourceNs, which also covers setup and decoding. Parallel workers overlap, so summing these intervals measures aggregate worker time and cannot be interpreted as elapsed scan latency. Use unprofiled runs for throughput comparisons.

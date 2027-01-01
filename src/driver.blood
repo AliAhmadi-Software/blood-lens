@@ -1,6 +1,7 @@
 namespace lens
 struct Fact { k: u32, row: u32, v: str, alias: str = "" }
 struct Samples {
+    open_ns:u64=0, copy_ns:u64=0, close_ns:u64=0,
     reason: u32 = 0, read_ns: u64 = 0, parse_ns: u64 = 0, link_ns: u64 = 0
 }
 struct Slot {
@@ -12,7 +13,7 @@ struct Slot {
 fn update(mut x: Slot, root: str, idx: Layout, disk: bool, native: bool) needs { WinIO, std.sys.Fs, std.sys.Clock } {
     let t0 = std.time.Timer.start()
     x.samples = Samples {}
-    let data: Option<str> = load_source("$root/${x.path}",native,x.hint)
+    let data: Option<str> = load_source("$root/${x.path}",native,x.hint,false,mut x.samples)
     x.samples.read_ns = t0.elapsed_ns()
     let .Some(s) = data else {
         x.mode = 3; x.facts.clear(); x.text = ""; x.calls = 0; x.stamp = ""
@@ -168,7 +169,7 @@ pub fn main() fails { std.sys.IoError } {
                     fail std.sys.IoError { path: "Invalid or unsupported ustar archive", kind:.Invalid }
                 }
             } else {
-                let ok=if piped { pipeline(root,py,mut slots,mut mods) }
+                let ok=if piped { pipeline(root,py,flags.contains("profile"),mut slots,mut mods) }
                     else { native && discover(root,py,mut slots,mut mods) }
                 if !ok {
                     piped=false
@@ -235,7 +236,7 @@ pub fn main() fails { std.sys.IoError } {
                 let report = std.bytes.Bytes.new()
                 for x in slots {
                     let a = x.samples
-                    report.push_str("${x.path}\t${a.read_ns}\t${a.parse_ns}\t${a.link_ns}\t${a.reason}\n")
+                    report.push_str("${x.path}\t${a.read_ns}\t${a.parse_ns}\t${a.link_ns}\t${a.reason}\t${a.open_ns}\t${a.copy_ns}\t${a.close_ns}\n")
                 }
                 std.sys.Fs.write("$dest.profile",std.bytes.Bytes.into_vec(move report))?
             }
