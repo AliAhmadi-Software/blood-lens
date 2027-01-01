@@ -1,6 +1,6 @@
 # Original parser measurements
 
-See the [Windows I/O study](windows-io/README.md) for current directory timings. This page preserves the initial parser comparison before the pipelined reader landed.
+See the [controlled directory study](directory-study/README.md) for the current results and the [earlier exploratory runs](windows-io/README.md) for historical timings. This page preserves the initial parser comparison before the pipelined reader landed.
 
 **The 100 ms directory target is still open.** A complete pass over 34,227,690 decoded bytes took a median 207.055 ms in a resident worker during the paired comparison. The same source supplied as a pre-existing uncompressed archive took 94.985 ms in a separate test. Packaging the source is additional work.
 

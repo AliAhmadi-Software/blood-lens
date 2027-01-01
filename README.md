@@ -83,31 +83,20 @@ For an editor or dashboard, start one worker per project. Read the report after 
 
 ## Performance
 
-The Windows scanner overlaps directory discovery with file reads and parsing. Every scan below reopens the source files and writes a complete report. No archive, application cache or retained graph was used. The Windows file cache was left intact.
+**Does a complete scan finish in 100 ms?** On the measured Windows system the resident worker met the p95 target in the workspace. The installed library exceeded it. File opening was the largest measured difference.
 
-### Same executable, two locations
+Both existing CPython 3.13.2 directories contained the same Python inputs. Every invocation rediscovered the tree, read the files and wrote all 103,400 report rows. No archive, application cache or saved inventory was used. Windows filesystem caching was left intact. The scanner decoded 34,227,690 bytes across 1,736 files and skipped three non-UTF-8 fixtures in both directories.
 
-Median milliseconds across nine alternating runs per mode on an Intel Core i7-10870H with 24 workers. Both directories produced the same 103,400 records from 34.23 MB of decoded source.
+| Directory | Mode | Median (ms) | 95% CI for median | p95 (ms) | Under 100 ms |
+| --- | --- | ---: | ---: | ---: | ---: |
+| Installed library | Resident | 136.75 | 134.40–139.42 | 147.62 | 0/32 |
+| Workspace library | Resident | 60.95 | 59.73–62.08 | 71.38 | 32/32 |
+| Installed library | Fresh | 169.42 | 168.56–172.95 | 187.06 | 0/32 |
+| Workspace library | Fresh | 98.67 | 97.79–100.13 | 106.53 | 20/32 |
 
-| CPython 3.13.2 Lib | Fresh process | Resident batch | Batch under 100 ms |
-| --- | ---: | ---: | ---: |
-| [Python installation](benchmarks/windows-io/paths24.json) | 182.6 | 139.8 | 0/9 |
-| [Workspace folder](benchmarks/windows-io/paths24.json) | 102.3 | 61.1 | 9/9 |
+These are verification results for the retained build on one i7-10870H host with 24 workers. A randomized crossover study tested a priority queue, which slowed workspace scans. The retained FIFO build showed no conclusive speed change versus the baseline. The [study report](benchmarks/directory-study/README.md) includes both comparisons, paired intervals, per-operation profiles and raw samples.
 
-The 100 ms target depends on the input location and process lifetime. The second directory was a verified copy prepared once before timing. The scanner never copies a directory as part of a scan. Three non-UTF-8 fixtures were skipped in each location, as in the previous build.
-
-### Same location, two versions
-
-The separate paired-build study used 24 workers for the large library and 32 for the other inputs. These batch medians isolate the software change more closely. Small changes may reflect run-to-run variation.
-
-| Directory | Files seen | Previous (ms) | Current (ms) |
-| --- | ---: | ---: | ---: |
-| [Installed Lib](benchmarks/windows-io/lib24.json) | 1,739 | 144.4 | 139.5 |
-| [Workspace Lib](benchmarks/windows-io/libWorkspace24.json) | 1,739 | 71.6 | 69.4 |
-| [Six synthetic services](benchmarks/windows-io/py.json) | 1,200 | 37.5 | 38.3 |
-| [Mixed-language demo](benchmarks/windows-io/demo.json) | 11 | 1.7 | 2.2 |
-
-[Windows I/O study and reproduction commands](benchmarks/windows-io/README.md) · [Original parser validation](benchmarks/README.md#accuracy-checks)
+[Measurement protocol](benchmarks/directory-study/protocol.md) · [Reproduction commands](benchmarks/directory-study/README.md#audit-and-reproduction) · [Parser checks](benchmarks/README.md#accuracy-checks)
 
 ## Build
 
@@ -115,7 +104,7 @@ The tested toolchain is [Blood 0.0.30](https://github.com/anomalyco/blood) with 
 
 ```powershell
 pwsh -NoProfile -File ./build.ps1
-node --test tests/lens.test.cjs
+node --test tests/lens.test.cjs tests/study.test.cjs
 ```
 
 The build type-checks the Blood package, emits LLVM IR, compiles the units and links a small [Win32 I/O adapter](native/winio.c). The parsers, resolver, cycle detection, cache and service matching live in [src](src). Node.js 24 and Windows `tar.exe` are used for testing. No npm dependencies are required.
