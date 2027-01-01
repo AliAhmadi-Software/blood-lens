@@ -19,3 +19,7 @@ Can one complete scan of each of the two existing directory trees return within 
 ## Method references
 
 The design follows the [NIST overview of blocking](https://www.itl.nist.gov/div898/handbook/pri/section3/pri332.htm). Windows interval timing uses [QueryPerformanceCounter](https://learn.microsoft.com/en-us/windows/win32/api/profileapi/nf-profileapi-queryperformancecounter). No external certification is claimed.
+
+## Follow-up plan after the first comparison
+
+The priority scheduler made workspace batches slower and did not show a clear installed-directory improvement. It was rolled back. Keep the original results, including this unsuccessful candidate. Repeat the same schedule, digest checks, decision rule and analysis once on the final FIFO build with optional profiling disabled. Compare it with the same baseline. Report this as a separate verification, without pooling samples across studies. In both datasets the label `candidate` identifies the build being compared with the baseline. An additional one-worker diagnostic is exploratory and outside the latency analysis.
