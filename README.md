@@ -83,18 +83,32 @@ For an editor or dashboard, start one worker per project. Read the report after 
 
 ## Performance
 
-Median milliseconds across nine paired rounds on an i7-10870H running Windows. Both modes read the source again and write the complete report. Application caching was off. The OS file cache was left intact.
+The Windows scanner overlaps directory discovery with file reads and parsing. Every scan below reopens the source files and writes a complete report. No archive, application cache or retained graph was used. The Windows file cache was left intact.
 
-| Directory | Files seen | Fresh process | Resident batch |
+### Same executable, two locations
+
+Median milliseconds across nine alternating runs per mode on an Intel Core i7-10870H with 24 workers. Both directories produced the same 103,400 records from 34.23 MB of decoded source.
+
+| CPython 3.13.2 Lib | Fresh process | Resident batch | Batch under 100 ms |
 | --- | ---: | ---: | ---: |
-| CPython 3.13.2 Lib · 34.23 MB | 1,739 | 251.9 | 207.1 |
-| Six synthetic Python services | 1,200 | 198.2 | 144.7 |
-| Memechi backend | 118 | 59.4 | 13.5 |
-| Mixed-language demo | 11 | 60.1 | 3.8 |
+| [Python installation](benchmarks/windows-io/paths24.json) | 182.6 | 139.8 | 0/9 |
+| [Workspace folder](benchmarks/windows-io/paths24.json) | 102.3 | 61.1 | 9/9 |
 
-The large directory still exceeds 100 ms. A separate run on the same files in an existing ustar archive had a **95.0 ms** batch median, excluding archive creation. Three non-UTF-8 library fixtures were skipped in both formats. The two reports matched across 103,400 records.
+The 100 ms target depends on the input location and process lifetime. The second directory was a verified copy prepared once before timing. The scanner never copies a directory as part of a scan. Three non-UTF-8 fixtures were skipped in each location, as in the previous build.
 
-[Raw runs, stage timings, reference checks and reproduction commands](benchmarks/README.md)
+### Same location, two versions
+
+The separate paired-build study used 24 workers for the large library and 32 for the other inputs. These batch medians isolate the software change more closely. Small changes may reflect run-to-run variation.
+
+| Directory | Files seen | Previous (ms) | Current (ms) |
+| --- | ---: | ---: | ---: |
+| [Installed Lib](benchmarks/windows-io/lib24.json) | 1,739 | 144.4 | 139.5 |
+| [Workspace Lib](benchmarks/windows-io/libWorkspace24.json) | 1,739 | 71.6 | 69.4 |
+| [Six synthetic services](benchmarks/windows-io/py.json) | 1,200 | 37.5 | 38.3 |
+| [Memechi backend](benchmarks/windows-io/memechi.json) | 118 | 8.2 | 7.7 |
+| [Mixed-language demo](benchmarks/windows-io/demo.json) | 11 | 1.7 | 2.2 |
+
+[Windows I/O study and reproduction commands](benchmarks/windows-io/README.md) · [Original parser validation](benchmarks/README.md#accuracy-checks)
 
 ## Build
 
