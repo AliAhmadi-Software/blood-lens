@@ -17,6 +17,12 @@ flowchart LR
   H --> I[Your UI or CI job]
 ```
 
+### Where is the Blood code?
+
+The scanner lives in [src/](src). Start with [driver.blood](src/driver.blood), then [Python](src/python.blood), [Go and JavaScript](src/modules.blood), and [graph resolution](src/graph.blood). The [C adapter](native/winio.c) calls Windows file APIs. JavaScript runs the development tools and tests, and PowerShell drives the build.
+
+GitHub's language bar omits extensions missing from [Linguist's language registry](https://github.com/github-linguist/linguist/blob/main/lib/linguist/languages.yml), including `.blood` at the time of writing. The bar therefore excludes the engine. See [how Linguist counts languages](https://github.com/github-linguist/linguist/blob/main/docs/overrides.md#detectable).
+
 ## Try it
 
 Use a [local build](#build) or a package containing `bin/blood-lens.exe`. Run these commands from the project root.
