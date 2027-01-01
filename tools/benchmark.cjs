@@ -9,28 +9,34 @@ const {createInterface} = require('node:readline')
 const [output, key, root, count = '9', width = '32', ...rest] = process.argv.slice(2)
 const flags = rest.filter(s => !s.startsWith('--'))
 const baseline = rest.find(s => s.startsWith('--against='))?.slice('--against='.length)
+const baselineRoot = rest.find(s => s.startsWith('--against-root='))?.slice('--against-root='.length)
 const reference = rest.find(s => s.startsWith('--reference='))?.slice('--reference='.length)
+if (baselineRoot && baseline) throw Error('Compare either executable versions or input directories')
 const expected = reference ? JSON.parse(fs.readFileSync(reference, 'utf8')) : {}
 for (const arg of rest.filter(s => s.startsWith('--'))) {
-  if (arg !== '--against=' + baseline && arg !== '--reference=' + reference) throw Error('Unknown argument ' + arg)
+  if (arg !== '--against=' + baseline && arg !== '--reference=' + reference && arg !== '--against-root=' + baselineRoot) throw Error('Unknown argument ' + arg)
 }
 const rounds = Number(count)
 const workers = Number(width)
 if (!root || !/^[a-z0-9_-]+$/i.test(key) || !Number.isInteger(rounds) || rounds % 2 !== 1 ||
     !Number.isInteger(workers) || workers <= 0 || flags.some(s => s !== 'py' && s !== 'ustar')) {
-  throw Error('Usage: node tools/benchmark.cjs OUTPUT_DIR KEY ROOT [odd rounds] [workers] [py] [ustar] [--against=EXE] [--reference=JSON]')
+  throw Error('Usage: node tools/benchmark.cjs OUTPUT_DIR KEY ROOT [odd rounds] [workers] [py] [ustar] [--against=EXE|--against-root=DIR] [--reference=JSON]')
 }
 const bin = path.resolve(__dirname, '../bin/blood-lens.exe')
-const builds = baseline ? {baseline: path.resolve(baseline), current: bin} : {current: bin}
+const builds = baseline || baselineRoot ? {baseline: baseline ? path.resolve(baseline) : bin, current: bin} : {current: bin}
 const env = {...process.env, BLOOD_THREADS: width}
 const options = {env, windowsHide: true, timeout: 120000}
 const result = {
+  comparison: baselineRoot ? 'directories' : baseline ? 'executables' : 'single',
   key, cpu: os.cpus()[0].model.trim(), logical: os.cpus().length, platform: os.platform(),
   workers, rounds, flags, units: 'ms', appCache: false, osCacheCleared: false, runs: [], summary: {}
 }
 fs.mkdirSync(output, {recursive: true})
 const file = (mode, build) => path.resolve(output, key + (build === 'baseline' ? '-baseline-' : '-') + mode + '.tsv')
-const args = (mode, build) => [path.resolve(root), file(mode, build), ...flags, ...(mode === 'batch' ? ['batch'] : [])]
+const args = (mode, build) => [
+  path.resolve(build === 'baseline' && baselineRoot ? baselineRoot : root),
+  file(mode, build), ...flags, ...(mode === 'batch' ? ['batch'] : [])
+]
 const round = n => Math.round(n * 1000) / 1000
 
 // Read, sort and check the report only after the external timer stops.
