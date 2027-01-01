@@ -166,3 +166,36 @@ test('content cache rejects corrupt entries and stale content', t => {
   assert.equal(scan(root, out, 'cache').status[11], 1)
   assert.deepEqual(rows(out), scan(root, out + '.ref').data)
 })
+
+test('a fresh directory scan drains nested work at one and many workers', t => {
+  const {root, out, put} = fixture(t)
+  const reference = () => scan(root, out + '.ref', 'std-io').data
+  const compare = (width, expected) => {
+    const status = execFileSync(bin, [root, out], {
+      ...options, encoding: 'utf8', env: {...options.env, BLOOD_THREADS: String(width)}
+    }).trim().split('\t')
+    assert.equal(status[0], 'scan')
+    assert.equal(+status[10], width)
+    assert.equal(+status[4] + +status[5] + +status[11], 0)
+    assert.equal(+status[1], +status[12])
+    assert.deepEqual(rows(out), expected)
+  }
+  compare(1, reference())
+  put('go.mod', 'module sample\n')
+  for (let i = 0; i < 30; i++) {
+    const dir = 'layer' + i + '/deep/'
+    put(dir + 'a.py', 'from . import b\n')
+    put(dir + 'b.py', 'from . import a\n')
+    put(dir + 'sub/go.mod', 'module sample.local/m' + i + '\n')
+    put(dir + 'sub/app.go', 'package main\nimport "sample.local/m' + i + '/pkg"\n')
+    put(dir + 'sub/pkg/src.go', 'package pkg\n')
+    put(dir + 'skip.js', Buffer.from([0xff]))
+    put(dir + 'large.js', 'export * from "./app"\n//' + 'x'.repeat(32768))
+    put(dir + 'app.js', 'export const x = 1\n')
+    put(dir + 'dist/noise.py', 'import nope\n')
+  }
+  const expected = reference()
+  assert.equal(expected.filter(r => r.startsWith('C\t')).length, 30)
+  assert.equal(expected.filter(r => r.startsWith('X\t')).length, 30)
+  for (const width of [1, 2, 16, 32]) compare(width, expected)
+})
