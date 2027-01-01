@@ -1,0 +1,83 @@
+namespace lens
+fn cut(s: str, tok: str) -> (str,str) {
+    let i = s.find(tok) ?? s.len()
+    if i == s.len() { return (s.trim(),"") }
+    (s[0..i].trim(),s[i+tok.len()..s.len()].trim())
+}
+fn canonical(name: str, aliases: Map<str,str>) -> str {
+    let pair = cut(name,".")
+    let root = aliases.get(pair.0) ?? pair.0.clone()
+    if pair.1.is_empty() { return move root }
+    "$root.${pair.1}"
+}
+// Quoted separators and nested expressions are not top-level delimiters.
+fn parts(s: str, separator: u8) -> Vec<str> {
+    let v: Vec<str> = []
+    let quote: u8 = 0
+    let level: u64 = 0
+    let escaped = false
+    let start: u64 = 0
+    for i in 0..s.len() {
+        let c = s.byte(i)
+        if escaped { escaped = false; continue }
+        if c == 92 { escaped = true; continue }
+        if quote != 0 { if c == quote { quote = 0 }; continue }
+        if c == 34 || c == 39 { quote = c; continue }
+        if c == 40 || c == 91 || c == 123 { level = level + 1 }
+        if (c == 41 || c == 93 || c == 125) && level > 0 { level = level - 1 }
+        if c == separator && level == 0 { v.push(s[start..i].trim()); start = i + 1 }
+    }
+    v.push(s[start..s.len()].trim())
+    move v
+}
+// Only resolve quoted strings and module-level constants. Unknowns stay unknown.
+fn value(expr: str, constants: Map<str,str>) -> str {
+    let result = ""
+    for item in parts(expr,43) {
+        let v = item.trim()
+        let n = v.len()
+        if n >= 2 && (v.byte(0) == 34 || v.byte(0) == 39) && v.byte(n-1) == v.byte(0) {
+            result.push(v[1..n-1])
+        } else if constants.get_cloned(v) is .Some(x) {
+            result.push(x)
+        } else { return "" }
+        if result.len() > 4096 { return "" }
+    }
+    move result
+}
+fn arguments(body: str) -> (str,str) {
+    let arg = ""
+    let prefix = ""
+    let s = if body.ends_with(")") { body[0..body.len()-1].clone() } else { body.clone() }
+    for item in parts(s,44) {
+        let pair = cut(item,"=")
+        if pair.0 == "prefix" { prefix = pair.1.clone() }
+        else if "|url|uri|path|rule|router|".contains("|${pair.0}|") && pair.1 != "" { arg = pair.1.clone() }
+        else if arg == "" && parts(item,61).len() == 1 { arg = item.trim() }
+        else if arg == "" && (item.trim().starts_with("\"") || item.trim().starts_with("'")) { arg = item.trim() }
+    }
+    (move arg,move prefix)
+}
+fn service(path: str,roots: Set<str>) -> str {
+    let d = dir(path)
+    if roots.len() == 0 { return if d == "" { "(root)" } else { "pkg:${cut(path,"/").0}" } }
+    while d != "" {
+        if roots.contains(d) { return d.clone() }
+        d = dir(d)
+    }
+    if roots.contains("") { "." } else { "(unassigned)" }
+}
+fn layer(path: str) -> str {
+    let d = splitlast(dir(path),47).1
+    let base = splitlast(path,47).1
+    for part in [d,base] {
+        let n = std.text.ascii_lower_str(part).replace(".py","")
+        let key = "|$n|"
+        if "|api|routes|controllers|handlers|endpoints|views|".contains(key) { return "API" }
+        if "|services|service|domain|usecases|".contains(key) { return "Logic" }
+        if "|db|repositories|storage|dao|".contains(key) { return "Data" }
+        if "|models|schemas|entities|".contains(key) { return "Model" }
+        if "|clients|client|integrations|".contains(key) { return "Client" }
+    }
+    "Other"
+}

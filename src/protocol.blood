@@ -1,0 +1,124 @@
+namespace lens
+@derive(std.Json)
+struct Route { file: str, row: u32, key: str, method: str, uri: str }
+@derive(std.Json)
+struct Net { apps: Vec<str>, routers: Map<str,str>, mounts: Vec<Route>, routes: Vec<Route>, calls: Vec<Route> }
+fn network() -> Net { Net {apps: [],routers: Map.new<str,str>(),mounts: [],routes: [],calls: []} }
+fn inspect(mut net: Net,p: str,f: Fact,mut aliases: Map<str,str>,refs: Map<str,str>,mut constants: Map<str,str>) {
+    let source = f.v.replace("\r"," ").replace("\n"," ").replace("\t"," ")
+    let varname = ""
+    if f.k == 13 {
+        let assign = cut(source,"=")
+        varname = cut(assign.0,":").0
+        source = assign.1.clone()
+        let _ = constants.remove(varname)
+        let v = value(source,constants)
+        if v != "" { constants.insert(varname.clone(),move v) }
+    }
+    if !source.contains("(") { return }
+    let call = cut(source,"(")
+    let name = canonical(call.0,aliases)
+    let parts = splitlast(name,46)
+    let client = parts.0
+    let verb = parts.1
+    let obj = splitlast(call.0,46).0
+    let key = "$p#$obj"
+    if f.k == 13 {
+        let id = "$p#$varname"
+        if name == "fastapi.FastAPI" || name == "flask.Flask" {
+            net.apps.push(move id)
+        } else if name == "fastapi.APIRouter" {
+            let expr = arguments(call.1).1
+            let prefix = value(expr,constants)
+            if expr == "" || prefix != "" || expr == "''" || expr == "\"\"" { net.routers.insert(move id,move prefix) }
+        } else if "|httpx.Client|httpx.AsyncClient|requests.Session|aiohttp.ClientSession|".contains("|$name|") {
+            aliases.insert(varname.clone(),client.clone())
+        }
+        return
+    }
+    let http = "|get|post|patch|put|delete|options|head|".contains("|$verb|")
+    let row = f.row
+    if f.k == 12 {
+        if !http && verb != "websocket" && verb != "route" { return }
+        if verb == "route" && call.1.contains("methods") { return }
+        let method = if verb == "route" { "GET" } else { std.text.ascii_upper_str(verb) }
+        let uri = value(arguments(call.1).0,constants)
+        if uri != "" || arguments(call.1).0 == "\"\"" || arguments(call.1).0 == "''" { net.routes.push(Route {file: p.clone(),row,key: move key,method: move method,uri: move uri}) }
+        return
+    }
+    if verb == "include_router" {
+        let args = arguments(call.1)
+        let target = refs.get(args.0) ?? "$p#${args.0}"
+        let mod = splitlast(args.0,46)
+        if mod.0 != "" && refs.get_cloned(mod.0) is .Some(file) {
+            target = "${splitlast(file,35).0}#${mod.1}"
+        }
+        let pref = value(args.1,constants)
+        if args.1 == "" || pref != "" || args.1 == "''" || args.1 == "\"\"" {
+            net.mounts.push(Route {file:p.clone(),row,key:move key,method:move target,uri:move pref})
+        }
+        return
+    }
+    let ws = (verb == "connect" && "|websockets|websockets.asyncio.client|websockets.sync.client|".contains("|$client|")) ||
+        (client == "websocket" && verb == "create_connection") || (client == "aiohttp" && verb == "ws_connect")
+    if !ws && !(http && "|httpx|requests|aiohttp|".contains("|$client|")) { return }
+    let method = if ws { "WEBSOCKET" } else { std.text.ascii_upper_str(verb) }
+    let url = value(arguments(call.1).0,constants)
+    let pair = cut(url,"://")
+    let host = ""
+    let path = ""
+    if (ws && (pair.0 == "ws" || pair.0 == "wss")) || (!ws && (pair.0 == "http" || pair.0 == "https")) {
+        let loc = cut(cut(cut(pair.1,"?").0,"#").0,"/")
+        host = std.text.ascii_lower_str(cut(splitlast(loc.0,64).1,":").0)
+        if host != "" { path = "/${loc.1}" }
+    }
+    net.calls.push(Route {file:p.clone(),row,key:move host,method:move method,uri:move path})
+}
+fn render(net: Net,slots: Vec<Slot>,mut out: std.bytes.Bytes) {
+    let roots = Set.new<str>()
+    let entry = Set.new<str>()
+    let apis = Set.new<str>()
+    let reg = Map.new<str,Vec<str>>()
+    for id in net.apps {
+        let file = splitlast(id,35).0
+        let _ = roots.insert(dir(file))
+        let _ = entry.insert(file.clone())
+        append(mut reg,id,"$file\t")
+    }
+    for id in net.routers.keys_view() { let _ = apis.insert(splitlast(id,35).0.clone()) }
+    for m in net.mounts {
+        if net.apps.contains(m.key) && net.routers.contains(m.method) {
+            let extra = net.routers.get(m.method) ?? ""
+            append(mut reg,m.method,"${m.file}\t${m.uri}$extra")
+        }
+    }
+    for x in slots {
+        if x.lang == 2 && x.mode != 3 {
+            let p = x.path
+            let group = service(p,roots)
+            let role = if entry.contains(p) { "Entry" } else if apis.contains(p) { "API" } else { layer(p) }
+            out.push_str("M\t$p\t$group\t$role\n")
+        }
+    }
+    let targets = Map.new<str,str>()
+    for r in net.routes {
+        if reg.get_cloned(r.key) is .Some(mounts) {
+            for item in mounts {
+                let mount = splitlast(item,9)
+                let svc = service(mount.0,roots)
+                let path = "${mount.1}${r.uri}"
+                let method = r.method
+                let dest = "${r.file}\t${r.row}"
+                out.push_str("R\t$dest\t$svc\t$method\t$path\n")
+                let host = std.text.ascii_lower_str(splitlast(svc,47).1)
+                let key = "$host\t$method\t$path"
+                if targets.contains(key) { targets.insert(move key,"ambiguous") } else { targets.insert(move key,move dest) }
+            }
+        }
+    }
+    for c in net.calls {
+        let key = "${c.key}\t${c.method}\t${c.uri}"
+        let dest = if c.key == "" { "dynamic" } else { targets.get(key) ?? "unmatched" }
+        out.push_str("N\t${c.file}\t${c.row}\t$key\t$dest\n")
+    }
+}

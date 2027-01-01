@@ -1,0 +1,96 @@
+namespace lens
+@derive(std.Json)
+struct Part { body: str, targets: Vec<str>, api: Net }
+fn blank() -> Part { Part { body:"", targets:[], api:network() } }
+struct Layout { files: Set<str>, go: Map<str,str>, signature: str }
+fn layout(slots: Vec<Slot>, mods: Map<str,str>) -> Layout {
+    let files = Set.new<str>()
+    let go = Map.new<str,str>()
+    let names = std.bytes.Bytes.new()
+    for x in slots {
+        let p = x.path
+        names.push_str(p); names.push_byte(0)
+        let _ = files.insert(p.clone())
+        if x.lang == 1 {
+            let folder = dir(p)
+            let base = folder.clone()
+            while true {
+                let key = if base == "" { "" } else { "$base/" }
+                if mods.get_cloned(key) is .Some(m) {
+                    let rel = if base == folder { "" } else { folder[key.len()..folder.len()].clone() }
+                    let name = join(m,rel)
+                    let dest = owner(p)
+                    let prev = go.get(name) ?? dest.clone()
+                    go.insert(move name,if prev == dest { dest.clone() } else { "" })
+                    break
+                }
+                if base == "" { break }
+                base = dir(base)
+            }
+        }
+    }
+    for k in mods.keys_view() { names.push_str(k); names.push_byte(0); names.push_str(mods.get(k) ?? ""); names.push_byte(0) }
+    Layout { files:move files,go:move go,signature:digest(names) }
+}
+fn link(mut g: Vec<str>, mut out: std.bytes.Bytes, p: str, row: u32, kind: u32, spec: str, target: str) {
+    out.push_str("I\t$p\t$row\t$kind\t$spec\t$target\n")
+    if target != "" && !g.contains(target) { g.push(target.clone()) }
+}
+fn network_source(s:str) -> bool {
+    (s.contains("fastapi") || s.contains("flask") ||
+        s.contains("requests") || s.contains("httpx") || s.contains("aiohttp") ||
+        s.contains("websocket") || s.contains("include_router"))
+}
+fn resolve(x: Slot, idx: Layout) -> Part {
+    let g: Vec<str> = []
+    let net = network()
+    let out = std.bytes.Bytes.new()
+    let p = x.path
+    if x.mode == 3 { return Part { body:"X\t$p\n",targets:[],api:network() } }
+    out.push_str("F\t$p\t${x.text.len()}\t${x.err}\t${x.calls}\n")
+    let aliases = Map.new<str,str>()
+    let refs = Map.new<str,str>()
+    let constants = Map.new<str,str>()
+    let active = x.active
+    for i in 0..x.facts.len() {
+        let f = x.facts[i]
+        let s = f.v
+        let k = f.k
+        let row = f.row
+        if k == 9 || k == 10 { out.push_str("D\t$p\t$row\t$k\t$s\n"); continue }
+        if k == 7 || k == 15 { out.push_str("W\t$p\t$row\t$k\n"); continue }
+        if k == 8 { continue }
+        if k == 3 {
+            let base = pybase(p,s)
+            let target = pyfile(idx.files,base)
+            let children = false
+            let j = i + 1
+            while j < x.facts.len() && x.facts[j].k == 8 {
+                let c = x.facts[j]
+                let v = c.v
+                let child = pyfile(idx.files,join(base,v))
+                if child != "" {
+                    children = true
+                    let spec = if s.ends_with(".") { "$s$v" } else { "$s.$v" }
+                    link(mut g,mut out,p,row,k,spec,child)
+                }
+                if active {
+                    let key = if c.alias == "" { v.clone() } else { c.alias.clone() }
+                    aliases.insert(key.clone(),"$s.$v")
+                    if child != "" { refs.insert(key.clone(),"$child#$v") } else { refs.insert(key.clone(),"$target#$v") }
+                }
+                j = j + 1
+            }
+            if !children || (target != "" && s.replace(".","") != "") {
+                link(mut g,mut out,p,row,k,s,target)
+            }
+        } else if k <= 6 {
+            let target = if k == 1 { idx.go.get(s) ?? "" } else if k == 2 { pyfile(idx.files,pybase(p,s)) } else { jsfile(idx.files,p,s) }
+            link(mut g,mut out,p,row,k,s,target)
+            if active && k == 2 && f.alias != "" { aliases.insert(f.alias.clone(),s.clone()) }
+        } else if active {
+            inspect(mut net,p,f,mut aliases,refs,mut constants)
+        }
+    }
+    Part { body:out.to_str() ?? "",targets:move g,api:move net }
+}

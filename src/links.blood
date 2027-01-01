@@ -1,0 +1,93 @@
+namespace lens
+fn splitlast(s: str, sep: u8) -> (str,str) {
+    let i = s.len()
+    while i > 0 {
+        i = i - 1
+        if s.byte(i) == sep { return (s[0..i].clone(),s[i+1..s.len()].clone()) }
+    }
+    ("",s.clone())
+}
+fn dir(p: str) -> str { splitlast(p,47).0 }
+fn join(a: str,b: str) -> str {
+    if a.is_empty() { return b.clone() }
+    if b.is_empty() { return a.clone() }
+    "$a/$b"
+}
+fn owner(p: str) -> str {
+    if !p.ends_with(".go") { return p.clone() }
+    let d = dir(p)
+    if d == "" { "go:." } else { "go:$d" }
+}
+fn pybase(path: str, name: str) -> str {
+    let i: u64 = 0
+    let d = ""
+    while i < name.len() && name.byte(i) == 46 {
+        if i == 0 { d = dir(path) } else if d.is_empty() { d = ".." } else { d = dir(d) }
+        i = i + 1
+    }
+    join(d,name[i..name.len()].clone().replace(".","/"))
+}
+fn pyfile(files: Set<str>, base: str) -> str {
+    let one = "$base.py"
+    if files.contains(one) { return move one }
+    let two = "$base/__init__.py"
+    if files.contains(two) { return move two }
+    ""
+}
+fn jsfile(files: Set<str>, path: str, name: str) -> str {
+    if !name.starts_with("./") && !name.starts_with("../") { return "" }
+    let stem = dir(path)
+    for part in name.split("/") {
+        if part == ".." {
+            if stem == "" { return "" }
+            stem = dir(stem)
+        } else if part != "." && part != "" { stem = join(stem,part) }
+    }
+    for ext in "|.js|.mjs|.cjs|.jsx|/index.js|/index.mjs|/index.cjs|/index.jsx".split("|") {
+        let c = "$stem$ext"
+        if files.contains(c) { return owner(c) }
+    }
+    ""
+}
+struct Links { dest: Map<str,Vec<str>>, back: Map<str,Vec<str>>, edges: Set<str> }
+fn append(mut m: Map<str,Vec<str>>, k: str,v: str) {
+    let vs = m.remove(k) ?? []
+    vs.push(v.clone())
+    m.insert(k.clone(),move vs)
+}
+fn cycles(g: Links,mut groups: Map<str,Vec<str>>, changed: Set<str>, full: bool) {
+    let seen = Set.new<str>()
+    let order: Vec<str> = []
+    let roots = if full { g.dest.keys_view().to_vec() } else { changed.items_view().to_vec() }
+    for v in roots {
+        let todo: Vec<(str,bool)> = [(v.clone(),false)]
+        while !todo.is_empty() {
+            let item = todo.pop() ?? ("",false)
+            let x = item.0
+            if item.1 { order.push(x.clone()); continue }
+            if !seen.insert(x.clone()) { continue }
+            todo.push((x.clone(),true))
+            if g.dest.get_view(x) is .Some(vs) {
+                for y in vs { if (full || changed.contains(y)) && !seen.contains(y) { todo.push((y.clone(),false)) } }
+            }
+        }
+    }
+    let used = Set.new<str>()
+    while !order.is_empty() {
+        let v = order.pop() ?? ""
+        if !used.insert(v.clone()) { continue }
+        let todo: Vec<str> = [v.clone()]
+        let group: Vec<str> = []
+        while !todo.is_empty() {
+            let x = todo.pop() ?? ""
+            group.push(x.clone())
+            if g.back.get_view(x) is .Some(vs) {
+                for y in vs { if (full || changed.contains(y)) && used.insert(y.clone()) { todo.push(y.clone()) } }
+            }
+        }
+        if group.len() > 1 || g.edges.contains("$v\t$v") {
+            group.sort()
+            groups.insert(group[0].clone(),move group)
+        }
+    }
+}

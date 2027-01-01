@@ -1,0 +1,100 @@
+namespace lens
+
+struct View {
+    links: Links,
+    groups: Map<str,Vec<str>>,
+    summary: str,
+    routing: str
+}
+fn add_edges(mut g: Links, x: Slot) {
+    let a = owner(x.path)
+    for b in x.part.targets {
+        if g.edges.insert("$a\t$b") {
+            append(mut g.dest,a,b)
+            append(mut g.back,b,a)
+        }
+    }
+}
+fn summarize(g: Links,groups: Map<str,Vec<str>>) -> str {
+    let body = std.bytes.Bytes.new()
+    for pair in g.edges.items_view() { body.push_str("E\t"); body.push_str(pair); body.push_byte(10) }
+    for k in groups.keys_view() {
+        if groups.get_cloned(k) is .Some(v) {
+            body.push_str("C\t"); body.push_str(std.text.join(v,"\t")); body.push_byte(10)
+        }
+    }
+    body.to_str() ?? ""
+}
+fn routes(slots: Vec<Slot>) -> str {
+    let net = network()
+    for x in slots {
+        let n = x.part.api
+        for app in n.apps { net.apps.push(app.clone()) }
+        for k in n.routers.keys_view() { net.routers.insert(k.clone(),n.routers.get(k) ?? "") }
+        for a in n.mounts { net.mounts.push(a.clone()) }
+        for a in n.routes { net.routes.push(a.clone()) }
+        for a in n.calls { net.calls.push(a.clone()) }
+    }
+    let body = std.bytes.Bytes.new()
+    render(net,slots,mut body)
+    body.to_str() ?? ""
+}
+fn initial(slots: Vec<Slot>) -> View {
+    let g = Links {dest:Map.new<str,Vec<str>>(),back:Map.new<str,Vec<str>>(),edges:Set.new<str>()}
+    for x in slots { add_edges(mut g,x) }
+    let groups = Map.new<str,Vec<str>>()
+    cycles(g,mut groups,Set.new<str>(),true)
+    let summary = summarize(g,groups)
+    View {links:move g,groups:move groups,summary:move summary,routing:routes(slots)}
+}
+fn reach(adj: Map<str,Vec<str>>, a: str) -> Set<str> {
+    let seen = Set.new<str>()
+    let _ = seen.insert(a.clone())
+    let todo: Vec<str> = [a.clone()]
+    while !todo.is_empty() {
+        let u = todo.pop() ?? ""
+        if adj.get_view(u) is .Some(ns) {
+            for b in ns { if seen.insert(b.clone()) { todo.push(b.clone()) } }
+        }
+    }
+    move seen
+}
+// Only SCCs containing the modified source before or after changing its outgoing
+// edges can split or merge. Restrict the two graph traversals to that union.
+fn repair(mut v: View,slots: Vec<Slot>,p: str) {
+    let a = owner(p)
+    let affected = Set.new<str>()
+    let _ = affected.insert(a.clone())
+    for k in v.groups.keys_view() {
+        if v.groups.get_cloned(k) is .Some(xs) {
+            if xs.contains(a) { for x in xs { let _ = affected.insert(x.clone()) } }
+        }
+    }
+    let old = v.links.dest.remove(a) ?? []
+    for b in old {
+        let _ = v.links.edges.remove("$a\t$b")
+        let parents = v.links.back.remove(b) ?? []
+        let keep: Vec<str> = []
+        for u in parents { if u != a { keep.push(u.clone()) } }
+        if !keep.is_empty() { v.links.back.insert(b.clone(),move keep) }
+    }
+    for x in slots {
+        if x.path == p || (p.ends_with(".go") && owner(x.path) == a) { add_edges(mut v.links,x) }
+    }
+    let forward = reach(v.links.dest,a)
+    let to = reach(v.links.back,a)
+    for u in forward.items_view() { if to.contains(u) { let _ = affected.insert(u.clone()) } }
+    for u in affected.items_view() { let _ = v.groups.remove(u) }
+    cycles(v.links,mut v.groups,affected,false)
+    v.summary = summarize(v.links,v.groups)
+}
+fn write_graph(filename: str, slots: Vec<Slot>, v: View, native:bool) needs { std.sys.Fs,WinIO } fails { std.sys.IoError } {
+    let size = v.summary.len() + v.routing.len()
+    for x in slots { size = size + x.part.body.len() }
+    let buf = std.bytes.Bytes.with_capacity(size)
+    for x in slots { buf.push_str(x.part.body) }
+    buf.push_str(v.summary)
+    buf.push_str(v.routing)
+    let payload=std.bytes.Bytes.into_vec(move buf)
+    if !native || WinIO.report(filename,payload)==0 { std.sys.Fs.write(filename,payload)? }
+}
