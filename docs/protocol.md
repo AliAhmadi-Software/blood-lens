@@ -14,6 +14,8 @@ The tab-separated status fields are listed in order below. All four timestamps a
 scan  files  bytes  skipped  reused  treeEdits  inventoryNs  localNs  graphNs  totalNs  workers  diskHits  touched
 ```
 
+In a native directory scan without watch or cache, inventoryNs includes overlapping discovery, reads, parsing and layout construction. localNs then includes resolving the per-file evidence against that layout. Compare localNs across versions when assessing total work before global graph assembly. For watch, cache, archive and standard I/O, inventoryNs still measures inventory and layout before parallel file processing.
+
 The legacy treeEdits field stays zero. An edit re-parses the changed file in full. The graph reuses unaffected evidence. totalNs stops after report writing and cache checkpointing, before process exit. For user-facing latency measure wall time outside the process. On an unexpected exit, discard any partial report and read stderr.
 
 ## Reading a report

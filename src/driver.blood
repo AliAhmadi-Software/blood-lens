@@ -158,17 +158,24 @@ pub fn main() fails { std.sys.IoError } {
             let mods = Map.new<str,str>()
             let slots: Vec<Slot> = []
             let data=std.bytes.Bytes.new()
+            let piped=native && !keep && !use_disk && !archive
+            let py=flags.contains("py")
             if archive {
                 let info=std.sys.Fs.lstat(root)?
                 data=std.bytes.Bytes.with_capacity(info.len)
                 std.sys.Fs.read_into(root,mut data)?
-                if !tar_files(data,flags.contains("py"),mut slots,mut mods) {
+                if !tar_files(data,py,mut slots,mut mods) {
                     fail std.sys.IoError { path: "Invalid or unsupported ustar archive", kind:.Invalid }
                 }
-            } else if !native || !discover(root,flags.contains("py"),mut slots,mut mods) {
-                slots.clear()
-                mods=Map.new<str,str>()
-                gather(root,"",flags.contains("py"),mut slots,mut cache,mut mods)?
+            } else {
+                let ok=if piped { pipeline(root,py,mut slots,mut mods) }
+                    else { native && discover(root,py,mut slots,mut mods) }
+                if !ok {
+                    piped=false
+                    slots.clear()
+                    mods=Map.new<str,str>()
+                    gather(root,"",py,mut slots,mut cache,mut mods)?
+                }
             }
             if keep && native && !cache.is_empty() {
                 for x in mut slots {
@@ -179,7 +186,7 @@ pub fn main() fails { std.sys.IoError } {
                     }
                 }
             }
-            if native && !keep && !use_disk && slots.len()>128 {
+            if archive && slots.len()>128 {
                 // Prioritise long parses to avoid waiting on one large file at the end.
                 let front:u64=0
                 for i in 0..slots.len() {
@@ -208,6 +215,8 @@ pub fn main() fails { std.sys.IoError } {
                             x.samples.read_ns=io.elapsed_ns()
                             if code is .Some(body) { x.text=move body; analyze(mut x) }
                         }
+                    }
+                    if archive || piped {
                         let linked=std.time.Timer.start()
                         let part=resolve(x,idx)
                         x.part=move part

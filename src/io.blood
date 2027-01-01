@@ -20,7 +20,8 @@ fn load_source(path:str, native:bool, hint:u64) -> Option<str> needs { WinIO,std
     try std.sys.Fs.read_text(path)
 }
 
-struct Folder { prefix:str, files:Vec<Slot> = [], children:Vec<str> = [], modules:Vec<str> = [], ok:bool=false }
+struct Job { path:str, lang:u32=0, size:u64=0 }
+struct Folder { prefix:str, files:Vec<Job> = [], children:Vec<str> = [], modules:Vec<str> = [], ok:bool=false }
 fn visit(root:str,py:bool,mut d:Folder) needs { WinIO } {
     let folder=d.prefix
     let h=WinIO.find("$root/$folder")
@@ -44,7 +45,7 @@ fn visit(root:str,py:bool,mut d:Folder) needs { WinIO } {
         } else {
             if !py && n=="go.mod" { d.modules.push(folder.clone()) }
             let l=lang(n,py)
-            if l!=0 { d.files.push(Slot { path:"$folder$n",lang:l,hint:size }) }
+            if l!=0 { d.files.push(Job { path:"$folder$n",lang:l,size }) }
         }
     }
 }
@@ -63,7 +64,7 @@ fn discover(root:str,py:bool,mut slots:Vec<Slot>,mut mods:Map<str,str>) -> bool 
                 module_name(p,body,mut mods)
             }
             for p in move d.children { next.push(Folder {prefix:move p}) }
-            for x in move d.files { slots.push(move x) }
+            for f in move d.files { slots.push(Slot {path:move f.path,lang:f.lang,hint:f.size}) }
         }
         current=move next
     }
