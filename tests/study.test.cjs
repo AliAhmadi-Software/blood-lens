@@ -27,3 +27,13 @@ test('ignore warmups, pair within block, use nearest rank and enforce strict thr
   assert.deepEqual(differences['candidate/installed/batch minus baseline/installed/batch'].ci95,[-10,-10])
   assert.throws(() => summarize(samples.slice(1)))
 })
+
+test('published summaries reproduce from all recorded blocks', () => {
+  for (const prefix of ['', 'priority-']) {
+    const root = '../benchmarks/directory-study/' + prefix
+    const raw = require(root + 'raw.json')
+    assert.equal(raw.reportSha256, require('../benchmarks/lib.json').sha256)
+    assert.equal(raw.sourceSha256, require('../benchmarks/directory-study/raw.json').sourceSha256)
+    assert.deepEqual(summarize(raw.samples), require(root + 'summary.json'))
+  }
+})

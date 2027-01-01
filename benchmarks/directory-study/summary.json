@@ -1,0 +1,157 @@
+{
+  "units": "ms",
+  "passed": {
+    "batch": false,
+    "fresh": false
+  },
+  "times": {
+    "baseline/installed/batch": {
+      "median": 138.369,
+      "ci95": [
+        136.207,
+        143.377
+      ],
+      "p95": 149.845,
+      "min": 130.075,
+      "max": 154.739,
+      "under100": 0,
+      "n": 32,
+      "passed": false
+    },
+    "baseline/installed/fresh": {
+      "median": 173.056,
+      "ci95": [
+        170.606,
+        176.909
+      ],
+      "p95": 188.6,
+      "min": 164.411,
+      "max": 191.073,
+      "under100": 0,
+      "n": 32,
+      "passed": false
+    },
+    "baseline/workspace/batch": {
+      "median": 60.747,
+      "ci95": [
+        59.229,
+        62.279
+      ],
+      "p95": 66.229,
+      "min": 56.739,
+      "max": 67.618,
+      "under100": 32,
+      "n": 32,
+      "passed": true
+    },
+    "baseline/workspace/fresh": {
+      "median": 100.115,
+      "ci95": [
+        98.603,
+        104.072
+      ],
+      "p95": 109.997,
+      "min": 91.716,
+      "max": 110.946,
+      "under100": 16,
+      "n": 32,
+      "passed": false
+    },
+    "candidate/installed/batch": {
+      "median": 136.749,
+      "ci95": [
+        134.401,
+        139.419
+      ],
+      "p95": 147.623,
+      "min": 127.939,
+      "max": 148.73,
+      "under100": 0,
+      "n": 32,
+      "passed": false
+    },
+    "candidate/installed/fresh": {
+      "median": 169.42,
+      "ci95": [
+        168.557,
+        172.948
+      ],
+      "p95": 187.063,
+      "min": 162.988,
+      "max": 188.315,
+      "under100": 0,
+      "n": 32,
+      "passed": false
+    },
+    "candidate/workspace/batch": {
+      "median": 60.952,
+      "ci95": [
+        59.727,
+        62.077
+      ],
+      "p95": 71.378,
+      "min": 55.945,
+      "max": 90.241,
+      "under100": 32,
+      "n": 32,
+      "passed": true
+    },
+    "candidate/workspace/fresh": {
+      "median": 98.672,
+      "ci95": [
+        97.79,
+        100.129
+      ],
+      "p95": 106.531,
+      "min": 93.873,
+      "max": 112.598,
+      "under100": 20,
+      "n": 32,
+      "passed": false
+    }
+  },
+  "differences": {
+    "candidate/installed/batch minus candidate/workspace/batch": {
+      "median": 74.865,
+      "ci95": [
+        72.587,
+        77.915
+      ]
+    },
+    "candidate/installed/batch minus baseline/installed/batch": {
+      "median": -0.709,
+      "ci95": [
+        -6.019,
+        3.63
+      ]
+    },
+    "candidate/workspace/batch minus baseline/workspace/batch": {
+      "median": 0.244,
+      "ci95": [
+        -1.402,
+        2.841
+      ]
+    },
+    "candidate/installed/fresh minus candidate/workspace/fresh": {
+      "median": 71.75,
+      "ci95": [
+        69.348,
+        74.378
+      ]
+    },
+    "candidate/installed/fresh minus baseline/installed/fresh": {
+      "median": -2.505,
+      "ci95": [
+        -7.423,
+        0.186
+      ]
+    },
+    "candidate/workspace/fresh minus baseline/workspace/fresh": {
+      "median": -1.728,
+      "ci95": [
+        -4.788,
+        1.53
+      ]
+    }
+  }
+}

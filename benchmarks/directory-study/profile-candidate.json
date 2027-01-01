@@ -1,0 +1,597 @@
+{
+  "workers": 24,
+  "samples": [
+    {
+      "pair": 0,
+      "location": "installed",
+      "files": 1739,
+      "internalMs": 123.4884,
+      "source": {
+        "sumMs": 1900.9889,
+        "medianUs": 1071.2,
+        "p95Us": 1546.4
+      },
+      "parse": {
+        "sumMs": 339.5894,
+        "medianUs": 53.9,
+        "p95Us": 802.5
+      },
+      "resolve": {
+        "sumMs": 61.0262,
+        "medianUs": 9.2,
+        "p95Us": 143.4
+      },
+      "open": {
+        "sumMs": 1737.8159,
+        "medianUs": 1000.8,
+        "p95Us": 1443.8
+      },
+      "read": {
+        "sumMs": 87.0552,
+        "medianUs": 37.2,
+        "p95Us": 79.2
+      },
+      "close": {
+        "sumMs": 41.3816,
+        "medianUs": 20.3,
+        "p95Us": 36.8
+      },
+      "timedOpens": 1739
+    },
+    {
+      "pair": 0,
+      "location": "workspace",
+      "files": 1739,
+      "internalMs": 55.7027,
+      "source": {
+        "sumMs": 479.026,
+        "medianUs": 159.7,
+        "p95Us": 598.4
+      },
+      "parse": {
+        "sumMs": 380.089,
+        "medianUs": 59.7,
+        "p95Us": 818.2
+      },
+      "resolve": {
+        "sumMs": 64.0451,
+        "medianUs": 9.5,
+        "p95Us": 97.1
+      },
+      "open": {
+        "sumMs": 326.2383,
+        "medianUs": 68.4,
+        "p95Us": 409.5
+      },
+      "read": {
+        "sumMs": 71.7741,
+        "medianUs": 28.9,
+        "p95Us": 75.4
+      },
+      "close": {
+        "sumMs": 25.4082,
+        "medianUs": 10.6,
+        "p95Us": 16.2
+      },
+      "timedOpens": 1739
+    },
+    {
+      "pair": 1,
+      "location": "workspace",
+      "files": 1739,
+      "internalMs": 65.7538,
+      "source": {
+        "sumMs": 746.1468,
+        "medianUs": 397.4,
+        "p95Us": 835.6
+      },
+      "parse": {
+        "sumMs": 383.828,
+        "medianUs": 58.6,
+        "p95Us": 803
+      },
+      "resolve": {
+        "sumMs": 70.8855,
+        "medianUs": 9.7,
+        "p95Us": 163.7
+      },
+      "open": {
+        "sumMs": 566.1914,
+        "medianUs": 344.5,
+        "p95Us": 730.5
+      },
+      "read": {
+        "sumMs": 43.3806,
+        "medianUs": 19.9,
+        "p95Us": 46.9
+      },
+      "close": {
+        "sumMs": 40.7638,
+        "medianUs": 17.2,
+        "p95Us": 28.2
+      },
+      "timedOpens": 1739
+    },
+    {
+      "pair": 1,
+      "location": "installed",
+      "files": 1739,
+      "internalMs": 132.8475,
+      "source": {
+        "sumMs": 2057.4233,
+        "medianUs": 1201.2,
+        "p95Us": 1585.3
+      },
+      "parse": {
+        "sumMs": 355.946,
+        "medianUs": 53.2,
+        "p95Us": 863.3
+      },
+      "resolve": {
+        "sumMs": 65.2613,
+        "medianUs": 9.8,
+        "p95Us": 114.9
+      },
+      "open": {
+        "sumMs": 1901.4211,
+        "medianUs": 1132.7,
+        "p95Us": 1493.4
+      },
+      "read": {
+        "sumMs": 67.0012,
+        "medianUs": 25.3,
+        "p95Us": 64.4
+      },
+      "close": {
+        "sumMs": 53.4436,
+        "medianUs": 27.5,
+        "p95Us": 50
+      },
+      "timedOpens": 1739
+    },
+    {
+      "pair": 2,
+      "location": "installed",
+      "files": 1739,
+      "internalMs": 140.511,
+      "source": {
+        "sumMs": 2192.9347,
+        "medianUs": 1248.5,
+        "p95Us": 1833.2
+      },
+      "parse": {
+        "sumMs": 358.7853,
+        "medianUs": 54.1,
+        "p95Us": 847.1
+      },
+      "resolve": {
+        "sumMs": 79.3351,
+        "medianUs": 10.3,
+        "p95Us": 129.7
+      },
+      "open": {
+        "sumMs": 2020.5847,
+        "medianUs": 1171.4,
+        "p95Us": 1696.3
+      },
+      "read": {
+        "sumMs": 88.7503,
+        "medianUs": 39,
+        "p95Us": 86.8
+      },
+      "close": {
+        "sumMs": 38.9069,
+        "medianUs": 20.6,
+        "p95Us": 38.5
+      },
+      "timedOpens": 1739
+    },
+    {
+      "pair": 2,
+      "location": "workspace",
+      "files": 1739,
+      "internalMs": 67.9245,
+      "source": {
+        "sumMs": 674.5913,
+        "medianUs": 344,
+        "p95Us": 821.8
+      },
+      "parse": {
+        "sumMs": 454.3168,
+        "medianUs": 59.1,
+        "p95Us": 857.8
+      },
+      "resolve": {
+        "sumMs": 75.543,
+        "medianUs": 10.8,
+        "p95Us": 128.1
+      },
+      "open": {
+        "sumMs": 498.4363,
+        "medianUs": 253,
+        "p95Us": 696.7
+      },
+      "read": {
+        "sumMs": 87.8224,
+        "medianUs": 30.6,
+        "p95Us": 89.7
+      },
+      "close": {
+        "sumMs": 22.0439,
+        "medianUs": 10.8,
+        "p95Us": 18.2
+      },
+      "timedOpens": 1739
+    },
+    {
+      "pair": 3,
+      "location": "workspace",
+      "files": 1739,
+      "internalMs": 66.9469,
+      "source": {
+        "sumMs": 787.703,
+        "medianUs": 444.4,
+        "p95Us": 728.9
+      },
+      "parse": {
+        "sumMs": 401.3316,
+        "medianUs": 59.8,
+        "p95Us": 818.8
+      },
+      "resolve": {
+        "sumMs": 63.6352,
+        "medianUs": 9.3,
+        "p95Us": 102.2
+      },
+      "open": {
+        "sumMs": 646.5131,
+        "medianUs": 387.4,
+        "p95Us": 654.9
+      },
+      "read": {
+        "sumMs": 44.1263,
+        "medianUs": 21.1,
+        "p95Us": 48.2
+      },
+      "close": {
+        "sumMs": 32.9125,
+        "medianUs": 17.5,
+        "p95Us": 28.8
+      },
+      "timedOpens": 1739
+    },
+    {
+      "pair": 3,
+      "location": "installed",
+      "files": 1739,
+      "internalMs": 128.9582,
+      "source": {
+        "sumMs": 1994.7634,
+        "medianUs": 1144.3,
+        "p95Us": 1515
+      },
+      "parse": {
+        "sumMs": 337.7855,
+        "medianUs": 51.6,
+        "p95Us": 795.3
+      },
+      "resolve": {
+        "sumMs": 71.2643,
+        "medianUs": 10.4,
+        "p95Us": 116.9
+      },
+      "open": {
+        "sumMs": 1855.8462,
+        "medianUs": 1078.6,
+        "p95Us": 1432.1
+      },
+      "read": {
+        "sumMs": 52.7198,
+        "medianUs": 23.3,
+        "p95Us": 55.6
+      },
+      "close": {
+        "sumMs": 50.6623,
+        "medianUs": 26.6,
+        "p95Us": 56.8
+      },
+      "timedOpens": 1739
+    },
+    {
+      "pair": 4,
+      "location": "installed",
+      "files": 1739,
+      "internalMs": 131.231,
+      "source": {
+        "sumMs": 1985.5766,
+        "medianUs": 1167.3,
+        "p95Us": 1616.7
+      },
+      "parse": {
+        "sumMs": 365.4375,
+        "medianUs": 54.1,
+        "p95Us": 789.6
+      },
+      "resolve": {
+        "sumMs": 63.3639,
+        "medianUs": 9.3,
+        "p95Us": 103.8
+      },
+      "open": {
+        "sumMs": 1848.3005,
+        "medianUs": 1101.2,
+        "p95Us": 1527
+      },
+      "read": {
+        "sumMs": 49.3653,
+        "medianUs": 24,
+        "p95Us": 55
+      },
+      "close": {
+        "sumMs": 52.9056,
+        "medianUs": 26.5,
+        "p95Us": 59.5
+      },
+      "timedOpens": 1739
+    },
+    {
+      "pair": 4,
+      "location": "workspace",
+      "files": 1739,
+      "internalMs": 60.0871,
+      "source": {
+        "sumMs": 601.054,
+        "medianUs": 311.9,
+        "p95Us": 594.3
+      },
+      "parse": {
+        "sumMs": 420.2063,
+        "medianUs": 61.7,
+        "p95Us": 866.4
+      },
+      "resolve": {
+        "sumMs": 63.3006,
+        "medianUs": 9.5,
+        "p95Us": 109.6
+      },
+      "open": {
+        "sumMs": 446.8501,
+        "medianUs": 252.9,
+        "p95Us": 499.7
+      },
+      "read": {
+        "sumMs": 55.479,
+        "medianUs": 20.6,
+        "p95Us": 56.3
+      },
+      "close": {
+        "sumMs": 43.7179,
+        "medianUs": 17.5,
+        "p95Us": 34.2
+      },
+      "timedOpens": 1739
+    },
+    {
+      "pair": 5,
+      "location": "workspace",
+      "files": 1739,
+      "internalMs": 61.3418,
+      "source": {
+        "sumMs": 612.949,
+        "medianUs": 265.7,
+        "p95Us": 616.4
+      },
+      "parse": {
+        "sumMs": 376.0667,
+        "medianUs": 61.4,
+        "p95Us": 865.7
+      },
+      "resolve": {
+        "sumMs": 75.9517,
+        "medianUs": 10.8,
+        "p95Us": 126.6
+      },
+      "open": {
+        "sumMs": 419.0047,
+        "medianUs": 195.8,
+        "p95Us": 495.8
+      },
+      "read": {
+        "sumMs": 90.9119,
+        "medianUs": 28.6,
+        "p95Us": 81.4
+      },
+      "close": {
+        "sumMs": 35.6402,
+        "medianUs": 10.6,
+        "p95Us": 18.1
+      },
+      "timedOpens": 1739
+    },
+    {
+      "pair": 5,
+      "location": "installed",
+      "files": 1739,
+      "internalMs": 131.8477,
+      "source": {
+        "sumMs": 2055.5473,
+        "medianUs": 1209.8,
+        "p95Us": 1693.9
+      },
+      "parse": {
+        "sumMs": 370.3662,
+        "medianUs": 54.9,
+        "p95Us": 795
+      },
+      "resolve": {
+        "sumMs": 63.0208,
+        "medianUs": 9.5,
+        "p95Us": 93.9
+      },
+      "open": {
+        "sumMs": 1889.9832,
+        "medianUs": 1128.8,
+        "p95Us": 1608.8
+      },
+      "read": {
+        "sumMs": 87.0783,
+        "medianUs": 38.9,
+        "p95Us": 79
+      },
+      "close": {
+        "sumMs": 42.1828,
+        "medianUs": 20.5,
+        "p95Us": 43.7
+      },
+      "timedOpens": 1739
+    },
+    {
+      "pair": 6,
+      "location": "installed",
+      "files": 1739,
+      "internalMs": 127.846,
+      "source": {
+        "sumMs": 2039.7025,
+        "medianUs": 1146.6,
+        "p95Us": 1774.5
+      },
+      "parse": {
+        "sumMs": 341.1152,
+        "medianUs": 52.5,
+        "p95Us": 826.6
+      },
+      "resolve": {
+        "sumMs": 60.7308,
+        "medianUs": 9.7,
+        "p95Us": 110.6
+      },
+      "open": {
+        "sumMs": 1908.6037,
+        "medianUs": 1079.4,
+        "p95Us": 1699.8
+      },
+      "read": {
+        "sumMs": 46.1836,
+        "medianUs": 20.7,
+        "p95Us": 53.7
+      },
+      "close": {
+        "sumMs": 52.2489,
+        "medianUs": 26.4,
+        "p95Us": 57.1
+      },
+      "timedOpens": 1739
+    },
+    {
+      "pair": 6,
+      "location": "workspace",
+      "files": 1739,
+      "internalMs": 58.3043,
+      "source": {
+        "sumMs": 531.7181,
+        "medianUs": 285.3,
+        "p95Us": 600.5
+      },
+      "parse": {
+        "sumMs": 459.0045,
+        "medianUs": 59.9,
+        "p95Us": 860.9
+      },
+      "resolve": {
+        "sumMs": 59.4087,
+        "medianUs": 9.6,
+        "p95Us": 97.4
+      },
+      "open": {
+        "sumMs": 408.6608,
+        "medianUs": 220,
+        "p95Us": 505.4
+      },
+      "read": {
+        "sumMs": 40.1521,
+        "medianUs": 17.8,
+        "p95Us": 46.7
+      },
+      "close": {
+        "sumMs": 34.5608,
+        "medianUs": 17,
+        "p95Us": 32.8
+      },
+      "timedOpens": 1739
+    },
+    {
+      "pair": 7,
+      "location": "workspace",
+      "files": 1739,
+      "internalMs": 61.6132,
+      "source": {
+        "sumMs": 592.0733,
+        "medianUs": 341.2,
+        "p95Us": 540.5
+      },
+      "parse": {
+        "sumMs": 417.2022,
+        "medianUs": 60.9,
+        "p95Us": 790.9
+      },
+      "resolve": {
+        "sumMs": 62.0668,
+        "medianUs": 9.3,
+        "p95Us": 106.7
+      },
+      "open": {
+        "sumMs": 474.0671,
+        "medianUs": 288.8,
+        "p95Us": 464.3
+      },
+      "read": {
+        "sumMs": 40.2851,
+        "medianUs": 18.9,
+        "p95Us": 40.5
+      },
+      "close": {
+        "sumMs": 35.9864,
+        "medianUs": 17.4,
+        "p95Us": 34.2
+      },
+      "timedOpens": 1739
+    },
+    {
+      "pair": 7,
+      "location": "installed",
+      "files": 1739,
+      "internalMs": 133.4432,
+      "source": {
+        "sumMs": 2066.9064,
+        "medianUs": 1205.4,
+        "p95Us": 1643.2
+      },
+      "parse": {
+        "sumMs": 354.0406,
+        "medianUs": 55.5,
+        "p95Us": 803.5
+      },
+      "resolve": {
+        "sumMs": 60.8958,
+        "medianUs": 9.3,
+        "p95Us": 100.1
+      },
+      "open": {
+        "sumMs": 1932.8466,
+        "medianUs": 1143.4,
+        "p95Us": 1557.8
+      },
+      "read": {
+        "sumMs": 43.8724,
+        "medianUs": 20.6,
+        "p95Us": 48.9
+      },
+      "close": {
+        "sumMs": 55.1531,
+        "medianUs": 26.6,
+        "p95Us": 59.5
+      },
+      "timedOpens": 1739
+    }
+  ]
+}

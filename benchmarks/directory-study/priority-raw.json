@@ -1,0 +1,2476 @@
+{
+  "host": {
+    "platform": "win32",
+    "release": "10.0.26300",
+    "arch": "x64",
+    "cpu": "Intel(R) Core(TM) i7-10870H CPU @ 2.20GHz",
+    "logical": 16,
+    "node": "v24.19.0",
+    "memoryBytes": 17007501312
+  },
+  "binaries": {
+    "baseline": "9d2fcf30ff1a054104379b55b2261ec23fcbb13e8cab6e6d9db21ed744614e04",
+    "candidate": "2b0cac92a7ecddfcb87e53c968d28dddea9465d946261b5110f4e9f7d3f0272d"
+  },
+  "workers": 24,
+  "appCache": false,
+  "osCacheCleared": false,
+  "seed": 71827,
+  "sourceSha256": "5315cc6117b0dcff084c9dbccaf7e2d1ba737a3801390e279598942fd02c9452",
+  "reportSha256": "ab2a4380f5bd6d0efe65c3919e854ec5d81b8195e1dd1dffa8c0bef3b2019275",
+  "records": 103400,
+  "files": 1739,
+  "skipped": 3,
+  "decodedBytes": 34227690,
+  "units": "ns",
+  "samples": [
+    {
+      "block": 0,
+      "warmup": true,
+      "condition": "candidate/installed/fresh",
+      "ns": 180456100,
+      "local": 121753500,
+      "graph": 127453000,
+      "total": 131597800
+    },
+    {
+      "block": 0,
+      "warmup": true,
+      "condition": "baseline/installed/batch",
+      "ns": 128757600,
+      "local": 118977000,
+      "graph": 124663300,
+      "total": 127874300
+    },
+    {
+      "block": 0,
+      "warmup": true,
+      "condition": "candidate/workspace/batch",
+      "ns": 60011700,
+      "local": 48238300,
+      "graph": 54323400,
+      "total": 59442300
+    },
+    {
+      "block": 0,
+      "warmup": true,
+      "condition": "baseline/installed/fresh",
+      "ns": 167184500,
+      "local": 119949200,
+      "graph": 126641400,
+      "total": 129962500
+    },
+    {
+      "block": 0,
+      "warmup": true,
+      "condition": "candidate/workspace/fresh",
+      "ns": 92587000,
+      "local": 45696400,
+      "graph": 52839200,
+      "total": 55912900
+    },
+    {
+      "block": 0,
+      "warmup": true,
+      "condition": "candidate/installed/batch",
+      "ns": 140669100,
+      "local": 129856400,
+      "graph": 137009200,
+      "total": 140304300
+    },
+    {
+      "block": 0,
+      "warmup": true,
+      "condition": "baseline/workspace/fresh",
+      "ns": 94765600,
+      "local": 45691400,
+      "graph": 51607300,
+      "total": 54831200
+    },
+    {
+      "block": 0,
+      "warmup": true,
+      "condition": "baseline/workspace/batch",
+      "ns": 57819700,
+      "local": 44802700,
+      "graph": 52009500,
+      "total": 57382000
+    },
+    {
+      "block": 1,
+      "warmup": true,
+      "condition": "baseline/installed/batch",
+      "ns": 130519100,
+      "local": 118913100,
+      "graph": 125376500,
+      "total": 129937000
+    },
+    {
+      "block": 1,
+      "warmup": true,
+      "condition": "baseline/workspace/fresh",
+      "ns": 111477100,
+      "local": 48448000,
+      "graph": 57143800,
+      "total": 64078700
+    },
+    {
+      "block": 1,
+      "warmup": true,
+      "condition": "candidate/workspace/fresh",
+      "ns": 112202600,
+      "local": 55784500,
+      "graph": 66398400,
+      "total": 70796400
+    },
+    {
+      "block": 1,
+      "warmup": true,
+      "condition": "baseline/installed/fresh",
+      "ns": 173749400,
+      "local": 124154200,
+      "graph": 131310600,
+      "total": 134741700
+    },
+    {
+      "block": 1,
+      "warmup": true,
+      "condition": "candidate/workspace/batch",
+      "ns": 65734500,
+      "local": 52699600,
+      "graph": 60754100,
+      "total": 65181000
+    },
+    {
+      "block": 1,
+      "warmup": true,
+      "condition": "baseline/workspace/batch",
+      "ns": 54505300,
+      "local": 44841800,
+      "graph": 50281200,
+      "total": 54103400
+    },
+    {
+      "block": 1,
+      "warmup": true,
+      "condition": "candidate/installed/fresh",
+      "ns": 165206900,
+      "local": 115799700,
+      "graph": 121908500,
+      "total": 126969700
+    },
+    {
+      "block": 1,
+      "warmup": true,
+      "condition": "candidate/installed/batch",
+      "ns": 133726600,
+      "local": 123744500,
+      "graph": 129458700,
+      "total": 133365400
+    },
+    {
+      "block": 2,
+      "warmup": false,
+      "condition": "baseline/workspace/fresh",
+      "ns": 93570800,
+      "local": 48650300,
+      "graph": 53981700,
+      "total": 56995700
+    },
+    {
+      "block": 2,
+      "warmup": false,
+      "condition": "baseline/installed/fresh",
+      "ns": 168855400,
+      "local": 122461000,
+      "graph": 128267900,
+      "total": 131384700
+    },
+    {
+      "block": 2,
+      "warmup": false,
+      "condition": "candidate/installed/fresh",
+      "ns": 164786400,
+      "local": 117251300,
+      "graph": 122949500,
+      "total": 126488200
+    },
+    {
+      "block": 2,
+      "warmup": false,
+      "condition": "baseline/installed/batch",
+      "ns": 137044600,
+      "local": 127645000,
+      "graph": 133562300,
+      "total": 136740400
+    },
+    {
+      "block": 2,
+      "warmup": false,
+      "condition": "candidate/installed/batch",
+      "ns": 130717100,
+      "local": 120709000,
+      "graph": 127107900,
+      "total": 130309100
+    },
+    {
+      "block": 2,
+      "warmup": false,
+      "condition": "baseline/workspace/batch",
+      "ns": 59374200,
+      "local": 48835000,
+      "graph": 55237200,
+      "total": 59129600
+    },
+    {
+      "block": 2,
+      "warmup": false,
+      "condition": "candidate/workspace/fresh",
+      "ns": 100829600,
+      "local": 50094300,
+      "graph": 57599300,
+      "total": 63638500
+    },
+    {
+      "block": 2,
+      "warmup": false,
+      "condition": "candidate/workspace/batch",
+      "ns": 65409600,
+      "local": 55729200,
+      "graph": 61678200,
+      "total": 65007800
+    },
+    {
+      "block": 3,
+      "warmup": false,
+      "condition": "baseline/workspace/batch",
+      "ns": 62722700,
+      "local": 47604100,
+      "graph": 57836300,
+      "total": 61828900
+    },
+    {
+      "block": 3,
+      "warmup": false,
+      "condition": "candidate/workspace/fresh",
+      "ns": 108353600,
+      "local": 49996300,
+      "graph": 58333200,
+      "total": 62916200
+    },
+    {
+      "block": 3,
+      "warmup": false,
+      "condition": "candidate/workspace/batch",
+      "ns": 68211100,
+      "local": 54676600,
+      "graph": 63674600,
+      "total": 67878900
+    },
+    {
+      "block": 3,
+      "warmup": false,
+      "condition": "baseline/workspace/fresh",
+      "ns": 105469300,
+      "local": 46538500,
+      "graph": 55445200,
+      "total": 60620800
+    },
+    {
+      "block": 3,
+      "warmup": false,
+      "condition": "baseline/installed/fresh",
+      "ns": 172557300,
+      "local": 123008600,
+      "graph": 130050700,
+      "total": 133758400
+    },
+    {
+      "block": 3,
+      "warmup": false,
+      "condition": "candidate/installed/fresh",
+      "ns": 167562200,
+      "local": 123359000,
+      "graph": 129216500,
+      "total": 132375500
+    },
+    {
+      "block": 3,
+      "warmup": false,
+      "condition": "baseline/installed/batch",
+      "ns": 140553800,
+      "local": 128106800,
+      "graph": 136555200,
+      "total": 140280000
+    },
+    {
+      "block": 3,
+      "warmup": false,
+      "condition": "candidate/installed/batch",
+      "ns": 127883800,
+      "local": 118050800,
+      "graph": 124422500,
+      "total": 127651300
+    },
+    {
+      "block": 4,
+      "warmup": false,
+      "condition": "candidate/workspace/fresh",
+      "ns": 93070900,
+      "local": 48531500,
+      "graph": 53882100,
+      "total": 57083300
+    },
+    {
+      "block": 4,
+      "warmup": false,
+      "condition": "candidate/workspace/batch",
+      "ns": 70575700,
+      "local": 53998700,
+      "graph": 63985900,
+      "total": 70270900
+    },
+    {
+      "block": 4,
+      "warmup": false,
+      "condition": "baseline/workspace/fresh",
+      "ns": 92862900,
+      "local": 44480100,
+      "graph": 50123200,
+      "total": 53416600
+    },
+    {
+      "block": 4,
+      "warmup": false,
+      "condition": "baseline/installed/fresh",
+      "ns": 168681000,
+      "local": 120079600,
+      "graph": 125978600,
+      "total": 130415500
+    },
+    {
+      "block": 4,
+      "warmup": false,
+      "condition": "candidate/installed/fresh",
+      "ns": 164133800,
+      "local": 116801300,
+      "graph": 123716500,
+      "total": 127170500
+    },
+    {
+      "block": 4,
+      "warmup": false,
+      "condition": "baseline/installed/batch",
+      "ns": 139229200,
+      "local": 127357100,
+      "graph": 133975600,
+      "total": 138889600
+    },
+    {
+      "block": 4,
+      "warmup": false,
+      "condition": "candidate/installed/batch",
+      "ns": 135073100,
+      "local": 124929000,
+      "graph": 131333000,
+      "total": 134747600
+    },
+    {
+      "block": 4,
+      "warmup": false,
+      "condition": "baseline/workspace/batch",
+      "ns": 65019900,
+      "local": 53379700,
+      "graph": 60797600,
+      "total": 64797900
+    },
+    {
+      "block": 5,
+      "warmup": false,
+      "condition": "candidate/installed/batch",
+      "ns": 142985000,
+      "local": 133215500,
+      "graph": 139891700,
+      "total": 142758500
+    },
+    {
+      "block": 5,
+      "warmup": false,
+      "condition": "baseline/workspace/batch",
+      "ns": 56144000,
+      "local": 47457900,
+      "graph": 52857200,
+      "total": 55881700
+    },
+    {
+      "block": 5,
+      "warmup": false,
+      "condition": "candidate/workspace/fresh",
+      "ns": 103684600,
+      "local": 51233400,
+      "graph": 58471500,
+      "total": 62020700
+    },
+    {
+      "block": 5,
+      "warmup": false,
+      "condition": "candidate/workspace/batch",
+      "ns": 70556500,
+      "local": 55482800,
+      "graph": 66540300,
+      "total": 70179900
+    },
+    {
+      "block": 5,
+      "warmup": false,
+      "condition": "baseline/workspace/fresh",
+      "ns": 96798900,
+      "local": 48053200,
+      "graph": 54082800,
+      "total": 57226700
+    },
+    {
+      "block": 5,
+      "warmup": false,
+      "condition": "baseline/installed/fresh",
+      "ns": 170616100,
+      "local": 121830500,
+      "graph": 127676200,
+      "total": 131550000
+    },
+    {
+      "block": 5,
+      "warmup": false,
+      "condition": "candidate/installed/fresh",
+      "ns": 159838400,
+      "local": 112729200,
+      "graph": 118763300,
+      "total": 122866200
+    },
+    {
+      "block": 5,
+      "warmup": false,
+      "condition": "baseline/installed/batch",
+      "ns": 133959800,
+      "local": 123550200,
+      "graph": 130237500,
+      "total": 133704600
+    },
+    {
+      "block": 6,
+      "warmup": false,
+      "condition": "baseline/installed/fresh",
+      "ns": 166845400,
+      "local": 120179500,
+      "graph": 126572200,
+      "total": 130623700
+    },
+    {
+      "block": 6,
+      "warmup": false,
+      "condition": "candidate/installed/fresh",
+      "ns": 161567500,
+      "local": 112326800,
+      "graph": 119177900,
+      "total": 122897100
+    },
+    {
+      "block": 6,
+      "warmup": false,
+      "condition": "baseline/installed/batch",
+      "ns": 129515400,
+      "local": 120928200,
+      "graph": 126590000,
+      "total": 129304000
+    },
+    {
+      "block": 6,
+      "warmup": false,
+      "condition": "candidate/installed/batch",
+      "ns": 137575400,
+      "local": 128276500,
+      "graph": 134117900,
+      "total": 137346800
+    },
+    {
+      "block": 6,
+      "warmup": false,
+      "condition": "baseline/workspace/batch",
+      "ns": 57658400,
+      "local": 46086000,
+      "graph": 53586500,
+      "total": 57440000
+    },
+    {
+      "block": 6,
+      "warmup": false,
+      "condition": "candidate/workspace/fresh",
+      "ns": 99521300,
+      "local": 51161300,
+      "graph": 58127300,
+      "total": 61153400
+    },
+    {
+      "block": 6,
+      "warmup": false,
+      "condition": "candidate/workspace/batch",
+      "ns": 67842300,
+      "local": 52886700,
+      "graph": 62634500,
+      "total": 67575000
+    },
+    {
+      "block": 6,
+      "warmup": false,
+      "condition": "baseline/workspace/fresh",
+      "ns": 99070000,
+      "local": 48448600,
+      "graph": 55514200,
+      "total": 59381300
+    },
+    {
+      "block": 7,
+      "warmup": false,
+      "condition": "baseline/installed/batch",
+      "ns": 148237200,
+      "local": 137705400,
+      "graph": 144333900,
+      "total": 147942200
+    },
+    {
+      "block": 7,
+      "warmup": false,
+      "condition": "candidate/installed/batch",
+      "ns": 131411300,
+      "local": 119344200,
+      "graph": 126516900,
+      "total": 130990400
+    },
+    {
+      "block": 7,
+      "warmup": false,
+      "condition": "baseline/workspace/batch",
+      "ns": 67279300,
+      "local": 56500200,
+      "graph": 63315100,
+      "total": 67009000
+    },
+    {
+      "block": 7,
+      "warmup": false,
+      "condition": "candidate/workspace/fresh",
+      "ns": 97434500,
+      "local": 52889400,
+      "graph": 58343600,
+      "total": 61988700
+    },
+    {
+      "block": 7,
+      "warmup": false,
+      "condition": "candidate/workspace/batch",
+      "ns": 64538200,
+      "local": 52132400,
+      "graph": 60700200,
+      "total": 64280000
+    },
+    {
+      "block": 7,
+      "warmup": false,
+      "condition": "baseline/workspace/fresh",
+      "ns": 94968900,
+      "local": 46943400,
+      "graph": 53826300,
+      "total": 57453300
+    },
+    {
+      "block": 7,
+      "warmup": false,
+      "condition": "baseline/installed/fresh",
+      "ns": 168435400,
+      "local": 122798800,
+      "graph": 128983200,
+      "total": 132209000
+    },
+    {
+      "block": 7,
+      "warmup": false,
+      "condition": "candidate/installed/fresh",
+      "ns": 162905600,
+      "local": 117607300,
+      "graph": 124215300,
+      "total": 127360400
+    },
+    {
+      "block": 8,
+      "warmup": false,
+      "condition": "candidate/installed/fresh",
+      "ns": 165768600,
+      "local": 118135700,
+      "graph": 123746000,
+      "total": 126898600
+    },
+    {
+      "block": 8,
+      "warmup": false,
+      "condition": "baseline/installed/batch",
+      "ns": 131077600,
+      "local": 120218400,
+      "graph": 127453800,
+      "total": 130738300
+    },
+    {
+      "block": 8,
+      "warmup": false,
+      "condition": "candidate/installed/batch",
+      "ns": 129535900,
+      "local": 119968300,
+      "graph": 125954300,
+      "total": 129309300
+    },
+    {
+      "block": 8,
+      "warmup": false,
+      "condition": "baseline/workspace/batch",
+      "ns": 58322000,
+      "local": 43916300,
+      "graph": 54199000,
+      "total": 58078900
+    },
+    {
+      "block": 8,
+      "warmup": false,
+      "condition": "candidate/workspace/fresh",
+      "ns": 99777700,
+      "local": 48908200,
+      "graph": 55261300,
+      "total": 58424400
+    },
+    {
+      "block": 8,
+      "warmup": false,
+      "condition": "candidate/workspace/batch",
+      "ns": 67424900,
+      "local": 54911800,
+      "graph": 61806400,
+      "total": 67067300
+    },
+    {
+      "block": 8,
+      "warmup": false,
+      "condition": "baseline/workspace/fresh",
+      "ns": 108389600,
+      "local": 49650600,
+      "graph": 58636800,
+      "total": 65581200
+    },
+    {
+      "block": 8,
+      "warmup": false,
+      "condition": "baseline/installed/fresh",
+      "ns": 177632300,
+      "local": 126076500,
+      "graph": 133719800,
+      "total": 137412400
+    },
+    {
+      "block": 9,
+      "warmup": false,
+      "condition": "candidate/workspace/batch",
+      "ns": 62344300,
+      "local": 50716100,
+      "graph": 57604900,
+      "total": 61856700
+    },
+    {
+      "block": 9,
+      "warmup": false,
+      "condition": "baseline/workspace/fresh",
+      "ns": 104562200,
+      "local": 49339900,
+      "graph": 57818400,
+      "total": 63498400
+    },
+    {
+      "block": 9,
+      "warmup": false,
+      "condition": "baseline/installed/fresh",
+      "ns": 172446900,
+      "local": 127506900,
+      "graph": 134366900,
+      "total": 138151100
+    },
+    {
+      "block": 9,
+      "warmup": false,
+      "condition": "candidate/installed/fresh",
+      "ns": 157460500,
+      "local": 112470000,
+      "graph": 118659900,
+      "total": 121941300
+    },
+    {
+      "block": 9,
+      "warmup": false,
+      "condition": "baseline/installed/batch",
+      "ns": 135562600,
+      "local": 125937700,
+      "graph": 132092100,
+      "total": 135278000
+    },
+    {
+      "block": 9,
+      "warmup": false,
+      "condition": "candidate/installed/batch",
+      "ns": 132054500,
+      "local": 120412600,
+      "graph": 126960700,
+      "total": 131792300
+    },
+    {
+      "block": 9,
+      "warmup": false,
+      "condition": "baseline/workspace/batch",
+      "ns": 62319800,
+      "local": 47676000,
+      "graph": 59014900,
+      "total": 62094900
+    },
+    {
+      "block": 9,
+      "warmup": false,
+      "condition": "candidate/workspace/fresh",
+      "ns": 96730500,
+      "local": 50800300,
+      "graph": 57857900,
+      "total": 61062300
+    },
+    {
+      "block": 10,
+      "warmup": false,
+      "condition": "baseline/workspace/fresh",
+      "ns": 92974200,
+      "local": 48759700,
+      "graph": 55132600,
+      "total": 58416800
+    },
+    {
+      "block": 10,
+      "warmup": false,
+      "condition": "baseline/workspace/batch",
+      "ns": 53644200,
+      "local": 44586600,
+      "graph": 50443900,
+      "total": 53380000
+    },
+    {
+      "block": 10,
+      "warmup": false,
+      "condition": "candidate/installed/batch",
+      "ns": 142684200,
+      "local": 131021900,
+      "graph": 137625300,
+      "total": 142405300
+    },
+    {
+      "block": 10,
+      "warmup": false,
+      "condition": "candidate/workspace/batch",
+      "ns": 60915600,
+      "local": 50581000,
+      "graph": 57135900,
+      "total": 60660100
+    },
+    {
+      "block": 10,
+      "warmup": false,
+      "condition": "baseline/installed/batch",
+      "ns": 137056500,
+      "local": 126561900,
+      "graph": 132512100,
+      "total": 136726900
+    },
+    {
+      "block": 10,
+      "warmup": false,
+      "condition": "baseline/installed/fresh",
+      "ns": 166538400,
+      "local": 118890400,
+      "graph": 124901000,
+      "total": 128062700
+    },
+    {
+      "block": 10,
+      "warmup": false,
+      "condition": "candidate/installed/fresh",
+      "ns": 177640000,
+      "local": 124995000,
+      "graph": 132004700,
+      "total": 135760100
+    },
+    {
+      "block": 10,
+      "warmup": false,
+      "condition": "candidate/workspace/fresh",
+      "ns": 101592000,
+      "local": 49116800,
+      "graph": 55245500,
+      "total": 60832500
+    },
+    {
+      "block": 11,
+      "warmup": false,
+      "condition": "baseline/installed/fresh",
+      "ns": 172303700,
+      "local": 120007500,
+      "graph": 126267900,
+      "total": 131741200
+    },
+    {
+      "block": 11,
+      "warmup": false,
+      "condition": "candidate/installed/fresh",
+      "ns": 168668400,
+      "local": 119665700,
+      "graph": 125543900,
+      "total": 129343100
+    },
+    {
+      "block": 11,
+      "warmup": false,
+      "condition": "candidate/workspace/fresh",
+      "ns": 100917000,
+      "local": 50199400,
+      "graph": 56621800,
+      "total": 63184600
+    },
+    {
+      "block": 11,
+      "warmup": false,
+      "condition": "baseline/workspace/fresh",
+      "ns": 97280200,
+      "local": 47825100,
+      "graph": 54778500,
+      "total": 60367700
+    },
+    {
+      "block": 11,
+      "warmup": false,
+      "condition": "baseline/workspace/batch",
+      "ns": 62565300,
+      "local": 50723900,
+      "graph": 58214100,
+      "total": 62238000
+    },
+    {
+      "block": 11,
+      "warmup": false,
+      "condition": "candidate/installed/batch",
+      "ns": 143634500,
+      "local": 134339700,
+      "graph": 140282900,
+      "total": 143405100
+    },
+    {
+      "block": 11,
+      "warmup": false,
+      "condition": "candidate/workspace/batch",
+      "ns": 65742400,
+      "local": 54803400,
+      "graph": 60752200,
+      "total": 65005900
+    },
+    {
+      "block": 11,
+      "warmup": false,
+      "condition": "baseline/installed/batch",
+      "ns": 144764800,
+      "local": 132583700,
+      "graph": 140572500,
+      "total": 144541100
+    },
+    {
+      "block": 12,
+      "warmup": false,
+      "condition": "candidate/installed/batch",
+      "ns": 141838600,
+      "local": 132445400,
+      "graph": 138951100,
+      "total": 141613600
+    },
+    {
+      "block": 12,
+      "warmup": false,
+      "condition": "candidate/workspace/batch",
+      "ns": 64358700,
+      "local": 54267600,
+      "graph": 61365800,
+      "total": 64021900
+    },
+    {
+      "block": 12,
+      "warmup": false,
+      "condition": "baseline/installed/batch",
+      "ns": 145205900,
+      "local": 133634200,
+      "graph": 139673900,
+      "total": 144945400
+    },
+    {
+      "block": 12,
+      "warmup": false,
+      "condition": "baseline/installed/fresh",
+      "ns": 167776500,
+      "local": 121071500,
+      "graph": 127696800,
+      "total": 131029200
+    },
+    {
+      "block": 12,
+      "warmup": false,
+      "condition": "candidate/installed/fresh",
+      "ns": 168290500,
+      "local": 120282000,
+      "graph": 126889700,
+      "total": 130336900
+    },
+    {
+      "block": 12,
+      "warmup": false,
+      "condition": "candidate/workspace/fresh",
+      "ns": 108047600,
+      "local": 54167300,
+      "graph": 61541700,
+      "total": 66258500
+    },
+    {
+      "block": 12,
+      "warmup": false,
+      "condition": "baseline/workspace/fresh",
+      "ns": 102068200,
+      "local": 48244400,
+      "graph": 54730800,
+      "total": 58834600
+    },
+    {
+      "block": 12,
+      "warmup": false,
+      "condition": "baseline/workspace/batch",
+      "ns": 65595700,
+      "local": 51897600,
+      "graph": 60680200,
+      "total": 65314700
+    },
+    {
+      "block": 13,
+      "warmup": false,
+      "condition": "candidate/workspace/fresh",
+      "ns": 102075100,
+      "local": 46993300,
+      "graph": 54529700,
+      "total": 58213100
+    },
+    {
+      "block": 13,
+      "warmup": false,
+      "condition": "baseline/workspace/fresh",
+      "ns": 98726900,
+      "local": 48093500,
+      "graph": 55437300,
+      "total": 60308500
+    },
+    {
+      "block": 13,
+      "warmup": false,
+      "condition": "baseline/workspace/batch",
+      "ns": 59593100,
+      "local": 44287200,
+      "graph": 53965900,
+      "total": 59357900
+    },
+    {
+      "block": 13,
+      "warmup": false,
+      "condition": "candidate/installed/batch",
+      "ns": 142420700,
+      "local": 131940500,
+      "graph": 138707200,
+      "total": 142181300
+    },
+    {
+      "block": 13,
+      "warmup": false,
+      "condition": "candidate/workspace/batch",
+      "ns": 67832200,
+      "local": 54836900,
+      "graph": 63836000,
+      "total": 67536000
+    },
+    {
+      "block": 13,
+      "warmup": false,
+      "condition": "baseline/installed/batch",
+      "ns": 145330500,
+      "local": 133721700,
+      "graph": 140142500,
+      "total": 144930300
+    },
+    {
+      "block": 13,
+      "warmup": false,
+      "condition": "baseline/installed/fresh",
+      "ns": 169431000,
+      "local": 120725500,
+      "graph": 127270000,
+      "total": 130459300
+    },
+    {
+      "block": 13,
+      "warmup": false,
+      "condition": "candidate/installed/fresh",
+      "ns": 159437900,
+      "local": 116970600,
+      "graph": 122440500,
+      "total": 125606500
+    },
+    {
+      "block": 14,
+      "warmup": false,
+      "condition": "candidate/installed/fresh",
+      "ns": 170775700,
+      "local": 123259400,
+      "graph": 129148300,
+      "total": 132875100
+    },
+    {
+      "block": 14,
+      "warmup": false,
+      "condition": "candidate/workspace/fresh",
+      "ns": 96928100,
+      "local": 48398700,
+      "graph": 54244100,
+      "total": 58594300
+    },
+    {
+      "block": 14,
+      "warmup": false,
+      "condition": "baseline/workspace/fresh",
+      "ns": 99416600,
+      "local": 47616800,
+      "graph": 53474400,
+      "total": 57987600
+    },
+    {
+      "block": 14,
+      "warmup": false,
+      "condition": "baseline/workspace/batch",
+      "ns": 57201700,
+      "local": 44816400,
+      "graph": 53376800,
+      "total": 56905800
+    },
+    {
+      "block": 14,
+      "warmup": false,
+      "condition": "candidate/installed/batch",
+      "ns": 150717600,
+      "local": 140035400,
+      "graph": 146611200,
+      "total": 150353300
+    },
+    {
+      "block": 14,
+      "warmup": false,
+      "condition": "candidate/workspace/batch",
+      "ns": 70430000,
+      "local": 56122700,
+      "graph": 65044600,
+      "total": 69949500
+    },
+    {
+      "block": 14,
+      "warmup": false,
+      "condition": "baseline/installed/batch",
+      "ns": 144488800,
+      "local": 131526400,
+      "graph": 138088000,
+      "total": 144197600
+    },
+    {
+      "block": 14,
+      "warmup": false,
+      "condition": "baseline/installed/fresh",
+      "ns": 172884400,
+      "local": 122918400,
+      "graph": 129242800,
+      "total": 134988100
+    },
+    {
+      "block": 15,
+      "warmup": false,
+      "condition": "baseline/installed/batch",
+      "ns": 143321200,
+      "local": 133763100,
+      "graph": 139272400,
+      "total": 143034100
+    },
+    {
+      "block": 15,
+      "warmup": false,
+      "condition": "baseline/installed/fresh",
+      "ns": 164377000,
+      "local": 120383700,
+      "graph": 126244600,
+      "total": 129358100
+    },
+    {
+      "block": 15,
+      "warmup": false,
+      "condition": "candidate/installed/fresh",
+      "ns": 161721400,
+      "local": 118524600,
+      "graph": 124543200,
+      "total": 127629300
+    },
+    {
+      "block": 15,
+      "warmup": false,
+      "condition": "candidate/workspace/fresh",
+      "ns": 95374400,
+      "local": 47466700,
+      "graph": 56099300,
+      "total": 59762100
+    },
+    {
+      "block": 15,
+      "warmup": false,
+      "condition": "baseline/workspace/fresh",
+      "ns": 94838400,
+      "local": 45032900,
+      "graph": 51542900,
+      "total": 56075700
+    },
+    {
+      "block": 15,
+      "warmup": false,
+      "condition": "baseline/workspace/batch",
+      "ns": 65463100,
+      "local": 51828200,
+      "graph": 61314500,
+      "total": 65137900
+    },
+    {
+      "block": 15,
+      "warmup": false,
+      "condition": "candidate/installed/batch",
+      "ns": 142442300,
+      "local": 132964600,
+      "graph": 138916300,
+      "total": 142155100
+    },
+    {
+      "block": 15,
+      "warmup": false,
+      "condition": "candidate/workspace/batch",
+      "ns": 68826000,
+      "local": 57261200,
+      "graph": 63821500,
+      "total": 68373700
+    },
+    {
+      "block": 16,
+      "warmup": false,
+      "condition": "candidate/workspace/batch",
+      "ns": 62020900,
+      "local": 50948000,
+      "graph": 58986000,
+      "total": 61785800
+    },
+    {
+      "block": 16,
+      "warmup": false,
+      "condition": "baseline/installed/batch",
+      "ns": 145520900,
+      "local": 134167500,
+      "graph": 141460400,
+      "total": 145260200
+    },
+    {
+      "block": 16,
+      "warmup": false,
+      "condition": "baseline/installed/fresh",
+      "ns": 171734300,
+      "local": 118144600,
+      "graph": 128056600,
+      "total": 131859800
+    },
+    {
+      "block": 16,
+      "warmup": false,
+      "condition": "candidate/installed/fresh",
+      "ns": 176031100,
+      "local": 120813200,
+      "graph": 129654300,
+      "total": 133418100
+    },
+    {
+      "block": 16,
+      "warmup": false,
+      "condition": "candidate/workspace/fresh",
+      "ns": 104963900,
+      "local": 52806500,
+      "graph": 60198800,
+      "total": 64604300
+    },
+    {
+      "block": 16,
+      "warmup": false,
+      "condition": "baseline/workspace/fresh",
+      "ns": 103989600,
+      "local": 50283500,
+      "graph": 57557300,
+      "total": 62819300
+    },
+    {
+      "block": 16,
+      "warmup": false,
+      "condition": "baseline/workspace/batch",
+      "ns": 61549100,
+      "local": 49663600,
+      "graph": 57069400,
+      "total": 61196500
+    },
+    {
+      "block": 16,
+      "warmup": false,
+      "condition": "candidate/installed/batch",
+      "ns": 135897200,
+      "local": 122830800,
+      "graph": 131404700,
+      "total": 135609700
+    },
+    {
+      "block": 17,
+      "warmup": false,
+      "condition": "baseline/workspace/batch",
+      "ns": 59675300,
+      "local": 46092400,
+      "graph": 55669100,
+      "total": 59407000
+    },
+    {
+      "block": 17,
+      "warmup": false,
+      "condition": "candidate/installed/batch",
+      "ns": 134505100,
+      "local": 122917300,
+      "graph": 131109000,
+      "total": 134262400
+    },
+    {
+      "block": 17,
+      "warmup": false,
+      "condition": "candidate/workspace/batch",
+      "ns": 66936800,
+      "local": 50257700,
+      "graph": 60942800,
+      "total": 66673100
+    },
+    {
+      "block": 17,
+      "warmup": false,
+      "condition": "baseline/installed/batch",
+      "ns": 132263800,
+      "local": 118718200,
+      "graph": 128290200,
+      "total": 132001600
+    },
+    {
+      "block": 17,
+      "warmup": false,
+      "condition": "baseline/installed/fresh",
+      "ns": 165993300,
+      "local": 116971600,
+      "graph": 124215800,
+      "total": 128051700
+    },
+    {
+      "block": 17,
+      "warmup": false,
+      "condition": "candidate/installed/fresh",
+      "ns": 166920700,
+      "local": 116714600,
+      "graph": 125036800,
+      "total": 129036700
+    },
+    {
+      "block": 17,
+      "warmup": false,
+      "condition": "candidate/workspace/fresh",
+      "ns": 97744500,
+      "local": 48753100,
+      "graph": 55780400,
+      "total": 60739100
+    },
+    {
+      "block": 17,
+      "warmup": false,
+      "condition": "baseline/workspace/fresh",
+      "ns": 96018800,
+      "local": 48797700,
+      "graph": 56547600,
+      "total": 60101400
+    },
+    {
+      "block": 18,
+      "warmup": false,
+      "condition": "baseline/installed/batch",
+      "ns": 133754700,
+      "local": 122579100,
+      "graph": 129799500,
+      "total": 133439400
+    },
+    {
+      "block": 18,
+      "warmup": false,
+      "condition": "candidate/installed/fresh",
+      "ns": 175569300,
+      "local": 122248900,
+      "graph": 130422500,
+      "total": 135591000
+    },
+    {
+      "block": 18,
+      "warmup": false,
+      "condition": "candidate/installed/batch",
+      "ns": 147116700,
+      "local": 129238300,
+      "graph": 142116100,
+      "total": 146864500
+    },
+    {
+      "block": 18,
+      "warmup": false,
+      "condition": "baseline/workspace/batch",
+      "ns": 68284300,
+      "local": 53046600,
+      "graph": 62072400,
+      "total": 67983200
+    },
+    {
+      "block": 18,
+      "warmup": false,
+      "condition": "candidate/workspace/batch",
+      "ns": 70713300,
+      "local": 54177300,
+      "graph": 64403700,
+      "total": 70263900
+    },
+    {
+      "block": 18,
+      "warmup": false,
+      "condition": "candidate/workspace/fresh",
+      "ns": 108571800,
+      "local": 54415700,
+      "graph": 62008100,
+      "total": 67378400
+    },
+    {
+      "block": 18,
+      "warmup": false,
+      "condition": "baseline/installed/fresh",
+      "ns": 182642700,
+      "local": 127249000,
+      "graph": 135129400,
+      "total": 139368400
+    },
+    {
+      "block": 18,
+      "warmup": false,
+      "condition": "baseline/workspace/fresh",
+      "ns": 99241300,
+      "local": 46268700,
+      "graph": 55201500,
+      "total": 59312000
+    },
+    {
+      "block": 19,
+      "warmup": false,
+      "condition": "candidate/workspace/fresh",
+      "ns": 101301500,
+      "local": 47843400,
+      "graph": 55732500,
+      "total": 61246800
+    },
+    {
+      "block": 19,
+      "warmup": false,
+      "condition": "baseline/installed/fresh",
+      "ns": 167947700,
+      "local": 118515500,
+      "graph": 125704300,
+      "total": 129327500
+    },
+    {
+      "block": 19,
+      "warmup": false,
+      "condition": "baseline/workspace/fresh",
+      "ns": 99278200,
+      "local": 49113400,
+      "graph": 56108900,
+      "total": 60823700
+    },
+    {
+      "block": 19,
+      "warmup": false,
+      "condition": "baseline/installed/batch",
+      "ns": 137212400,
+      "local": 125222100,
+      "graph": 132468100,
+      "total": 136907600
+    },
+    {
+      "block": 19,
+      "warmup": false,
+      "condition": "candidate/installed/fresh",
+      "ns": 171343600,
+      "local": 122207600,
+      "graph": 130516000,
+      "total": 134243000
+    },
+    {
+      "block": 19,
+      "warmup": false,
+      "condition": "candidate/installed/batch",
+      "ns": 145008000,
+      "local": 130894200,
+      "graph": 140338400,
+      "total": 144748300
+    },
+    {
+      "block": 19,
+      "warmup": false,
+      "condition": "baseline/workspace/batch",
+      "ns": 54492800,
+      "local": 43308400,
+      "graph": 50239700,
+      "total": 54227900
+    },
+    {
+      "block": 19,
+      "warmup": false,
+      "condition": "candidate/workspace/batch",
+      "ns": 61194000,
+      "local": 48363900,
+      "graph": 57171000,
+      "total": 60912700
+    },
+    {
+      "block": 20,
+      "warmup": false,
+      "condition": "candidate/installed/batch",
+      "ns": 137696700,
+      "local": 126280400,
+      "graph": 134078400,
+      "total": 137468400
+    },
+    {
+      "block": 20,
+      "warmup": false,
+      "condition": "baseline/workspace/batch",
+      "ns": 62140500,
+      "local": 47085400,
+      "graph": 56590700,
+      "total": 61897800
+    },
+    {
+      "block": 20,
+      "warmup": false,
+      "condition": "candidate/workspace/batch",
+      "ns": 70936100,
+      "local": 54266500,
+      "graph": 66209900,
+      "total": 70695400
+    },
+    {
+      "block": 20,
+      "warmup": false,
+      "condition": "candidate/workspace/fresh",
+      "ns": 107794100,
+      "local": 51015300,
+      "graph": 57791200,
+      "total": 63430200
+    },
+    {
+      "block": 20,
+      "warmup": false,
+      "condition": "baseline/installed/fresh",
+      "ns": 176444500,
+      "local": 122809700,
+      "graph": 131063000,
+      "total": 135325700
+    },
+    {
+      "block": 20,
+      "warmup": false,
+      "condition": "baseline/workspace/fresh",
+      "ns": 94926300,
+      "local": 45687000,
+      "graph": 53550200,
+      "total": 57462600
+    },
+    {
+      "block": 20,
+      "warmup": false,
+      "condition": "baseline/installed/batch",
+      "ns": 133228400,
+      "local": 121268100,
+      "graph": 128562500,
+      "total": 132922200
+    },
+    {
+      "block": 20,
+      "warmup": false,
+      "condition": "candidate/installed/fresh",
+      "ns": 163078300,
+      "local": 112013600,
+      "graph": 119188600,
+      "total": 123101100
+    },
+    {
+      "block": 21,
+      "warmup": false,
+      "condition": "candidate/installed/fresh",
+      "ns": 170081300,
+      "local": 121858200,
+      "graph": 129104600,
+      "total": 132676300
+    },
+    {
+      "block": 21,
+      "warmup": false,
+      "condition": "candidate/installed/batch",
+      "ns": 136772000,
+      "local": 122926400,
+      "graph": 132144000,
+      "total": 136486000
+    },
+    {
+      "block": 21,
+      "warmup": false,
+      "condition": "baseline/workspace/batch",
+      "ns": 62700900,
+      "local": 45734000,
+      "graph": 56634100,
+      "total": 62434800
+    },
+    {
+      "block": 21,
+      "warmup": false,
+      "condition": "candidate/workspace/batch",
+      "ns": 67321500,
+      "local": 52296700,
+      "graph": 62782900,
+      "total": 67067300
+    },
+    {
+      "block": 21,
+      "warmup": false,
+      "condition": "candidate/workspace/fresh",
+      "ns": 97373900,
+      "local": 48096400,
+      "graph": 54866000,
+      "total": 58296100
+    },
+    {
+      "block": 21,
+      "warmup": false,
+      "condition": "baseline/installed/fresh",
+      "ns": 172134800,
+      "local": 120262300,
+      "graph": 128428700,
+      "total": 132262700
+    },
+    {
+      "block": 21,
+      "warmup": false,
+      "condition": "baseline/workspace/fresh",
+      "ns": 106252000,
+      "local": 53142500,
+      "graph": 60295900,
+      "total": 64802100
+    },
+    {
+      "block": 21,
+      "warmup": false,
+      "condition": "baseline/installed/batch",
+      "ns": 137377100,
+      "local": 124061200,
+      "graph": 131897500,
+      "total": 136984100
+    },
+    {
+      "block": 22,
+      "warmup": false,
+      "condition": "baseline/installed/fresh",
+      "ns": 173687600,
+      "local": 119630900,
+      "graph": 127075600,
+      "total": 132394300
+    },
+    {
+      "block": 22,
+      "warmup": false,
+      "condition": "baseline/workspace/fresh",
+      "ns": 100234700,
+      "local": 49683100,
+      "graph": 58334500,
+      "total": 62103200
+    },
+    {
+      "block": 22,
+      "warmup": false,
+      "condition": "baseline/installed/batch",
+      "ns": 137292600,
+      "local": 126621300,
+      "graph": 133778300,
+      "total": 137032200
+    },
+    {
+      "block": 22,
+      "warmup": false,
+      "condition": "candidate/installed/fresh",
+      "ns": 166038600,
+      "local": 116142800,
+      "graph": 124029600,
+      "total": 127789200
+    },
+    {
+      "block": 22,
+      "warmup": false,
+      "condition": "candidate/installed/batch",
+      "ns": 132185600,
+      "local": 120108300,
+      "graph": 127450700,
+      "total": 131925700
+    },
+    {
+      "block": 22,
+      "warmup": false,
+      "condition": "baseline/workspace/batch",
+      "ns": 58088000,
+      "local": 43729100,
+      "graph": 52158400,
+      "total": 57823200
+    },
+    {
+      "block": 22,
+      "warmup": false,
+      "condition": "candidate/workspace/batch",
+      "ns": 63077200,
+      "local": 50564300,
+      "graph": 58216900,
+      "total": 62703100
+    },
+    {
+      "block": 22,
+      "warmup": false,
+      "condition": "candidate/workspace/fresh",
+      "ns": 105602600,
+      "local": 54649900,
+      "graph": 61597900,
+      "total": 65137700
+    },
+    {
+      "block": 23,
+      "warmup": false,
+      "condition": "baseline/workspace/batch",
+      "ns": 59140200,
+      "local": 46658400,
+      "graph": 54840000,
+      "total": 58755300
+    },
+    {
+      "block": 23,
+      "warmup": false,
+      "condition": "candidate/workspace/batch",
+      "ns": 67339900,
+      "local": 53946400,
+      "graph": 64045100,
+      "total": 67092500
+    },
+    {
+      "block": 23,
+      "warmup": false,
+      "condition": "candidate/workspace/fresh",
+      "ns": 100239900,
+      "local": 51770600,
+      "graph": 59305000,
+      "total": 63412300
+    },
+    {
+      "block": 23,
+      "warmup": false,
+      "condition": "baseline/installed/fresh",
+      "ns": 169520900,
+      "local": 119178700,
+      "graph": 126384000,
+      "total": 130308600
+    },
+    {
+      "block": 23,
+      "warmup": false,
+      "condition": "baseline/workspace/fresh",
+      "ns": 94306200,
+      "local": 47534000,
+      "graph": 54376000,
+      "total": 57837900
+    },
+    {
+      "block": 23,
+      "warmup": false,
+      "condition": "baseline/installed/batch",
+      "ns": 136842200,
+      "local": 124398200,
+      "graph": 132884000,
+      "total": 136595900
+    },
+    {
+      "block": 23,
+      "warmup": false,
+      "condition": "candidate/installed/fresh",
+      "ns": 186016600,
+      "local": 132589000,
+      "graph": 140239400,
+      "total": 145936000
+    },
+    {
+      "block": 23,
+      "warmup": false,
+      "condition": "candidate/installed/batch",
+      "ns": 141229700,
+      "local": 129371800,
+      "graph": 136846400,
+      "total": 140972500
+    },
+    {
+      "block": 24,
+      "warmup": false,
+      "condition": "baseline/workspace/fresh",
+      "ns": 97847100,
+      "local": 47786000,
+      "graph": 55273300,
+      "total": 60352800
+    },
+    {
+      "block": 24,
+      "warmup": false,
+      "condition": "baseline/installed/batch",
+      "ns": 138714600,
+      "local": 125279900,
+      "graph": 134416700,
+      "total": 138382900
+    },
+    {
+      "block": 24,
+      "warmup": false,
+      "condition": "candidate/installed/fresh",
+      "ns": 163484300,
+      "local": 115575800,
+      "graph": 122790500,
+      "total": 126517700
+    },
+    {
+      "block": 24,
+      "warmup": false,
+      "condition": "candidate/installed/batch",
+      "ns": 138023700,
+      "local": 124881900,
+      "graph": 133307200,
+      "total": 137741400
+    },
+    {
+      "block": 24,
+      "warmup": false,
+      "condition": "baseline/workspace/batch",
+      "ns": 63351300,
+      "local": 51072000,
+      "graph": 58815800,
+      "total": 63104700
+    },
+    {
+      "block": 24,
+      "warmup": false,
+      "condition": "candidate/workspace/batch",
+      "ns": 66564500,
+      "local": 51314000,
+      "graph": 61898100,
+      "total": 66305500
+    },
+    {
+      "block": 24,
+      "warmup": false,
+      "condition": "candidate/workspace/fresh",
+      "ns": 95714100,
+      "local": 47842800,
+      "graph": 54583900,
+      "total": 57985800
+    },
+    {
+      "block": 24,
+      "warmup": false,
+      "condition": "baseline/installed/fresh",
+      "ns": 165968600,
+      "local": 114956700,
+      "graph": 122201600,
+      "total": 126612500
+    },
+    {
+      "block": 25,
+      "warmup": false,
+      "condition": "candidate/workspace/batch",
+      "ns": 66936500,
+      "local": 52179200,
+      "graph": 62983000,
+      "total": 66581900
+    },
+    {
+      "block": 25,
+      "warmup": false,
+      "condition": "candidate/workspace/fresh",
+      "ns": 97846500,
+      "local": 48886400,
+      "graph": 56175800,
+      "total": 59683100
+    },
+    {
+      "block": 25,
+      "warmup": false,
+      "condition": "baseline/installed/fresh",
+      "ns": 165564500,
+      "local": 116673400,
+      "graph": 124482400,
+      "total": 128161100
+    },
+    {
+      "block": 25,
+      "warmup": false,
+      "condition": "baseline/workspace/fresh",
+      "ns": 96111900,
+      "local": 46321100,
+      "graph": 53757800,
+      "total": 57767100
+    },
+    {
+      "block": 25,
+      "warmup": false,
+      "condition": "baseline/installed/batch",
+      "ns": 142287100,
+      "local": 129155400,
+      "graph": 137435700,
+      "total": 142004200
+    },
+    {
+      "block": 25,
+      "warmup": false,
+      "condition": "candidate/installed/fresh",
+      "ns": 173998100,
+      "local": 121913300,
+      "graph": 130040800,
+      "total": 134949200
+    },
+    {
+      "block": 25,
+      "warmup": false,
+      "condition": "candidate/installed/batch",
+      "ns": 139011500,
+      "local": 126261200,
+      "graph": 133964700,
+      "total": 138701000
+    },
+    {
+      "block": 25,
+      "warmup": false,
+      "condition": "baseline/workspace/batch",
+      "ns": 65009700,
+      "local": 51258700,
+      "graph": 59548800,
+      "total": 64701900
+    },
+    {
+      "block": 26,
+      "warmup": false,
+      "condition": "baseline/installed/fresh",
+      "ns": 165997600,
+      "local": 115119400,
+      "graph": 122278200,
+      "total": 126628800
+    },
+    {
+      "block": 26,
+      "warmup": false,
+      "condition": "candidate/workspace/batch",
+      "ns": 65176600,
+      "local": 49795400,
+      "graph": 60710400,
+      "total": 64932500
+    },
+    {
+      "block": 26,
+      "warmup": false,
+      "condition": "candidate/installed/fresh",
+      "ns": 168451400,
+      "local": 117455300,
+      "graph": 124729400,
+      "total": 129161900
+    },
+    {
+      "block": 26,
+      "warmup": false,
+      "condition": "candidate/workspace/fresh",
+      "ns": 99087500,
+      "local": 50062500,
+      "graph": 57828300,
+      "total": 61466600
+    },
+    {
+      "block": 26,
+      "warmup": false,
+      "condition": "candidate/installed/batch",
+      "ns": 134188400,
+      "local": 121447200,
+      "graph": 130324900,
+      "total": 133895700
+    },
+    {
+      "block": 26,
+      "warmup": false,
+      "condition": "baseline/workspace/fresh",
+      "ns": 95490400,
+      "local": 45880200,
+      "graph": 52811300,
+      "total": 56593500
+    },
+    {
+      "block": 26,
+      "warmup": false,
+      "condition": "baseline/workspace/batch",
+      "ns": 58884000,
+      "local": 44439500,
+      "graph": 54134300,
+      "total": 58645600
+    },
+    {
+      "block": 26,
+      "warmup": false,
+      "condition": "baseline/installed/batch",
+      "ns": 133255600,
+      "local": 122076900,
+      "graph": 129518100,
+      "total": 133028100
+    },
+    {
+      "block": 27,
+      "warmup": false,
+      "condition": "baseline/installed/batch",
+      "ns": 134701000,
+      "local": 122938800,
+      "graph": 131158400,
+      "total": 134412600
+    },
+    {
+      "block": 27,
+      "warmup": false,
+      "condition": "baseline/installed/fresh",
+      "ns": 170144200,
+      "local": 116762800,
+      "graph": 124279700,
+      "total": 129150800
+    },
+    {
+      "block": 27,
+      "warmup": false,
+      "condition": "candidate/workspace/batch",
+      "ns": 72933200,
+      "local": 55246100,
+      "graph": 66716400,
+      "total": 72486900
+    },
+    {
+      "block": 27,
+      "warmup": false,
+      "condition": "candidate/installed/fresh",
+      "ns": 172038600,
+      "local": 118272000,
+      "graph": 125786700,
+      "total": 130247900
+    },
+    {
+      "block": 27,
+      "warmup": false,
+      "condition": "candidate/workspace/fresh",
+      "ns": 105499300,
+      "local": 53717000,
+      "graph": 61318500,
+      "total": 64824800
+    },
+    {
+      "block": 27,
+      "warmup": false,
+      "condition": "candidate/installed/batch",
+      "ns": 140011800,
+      "local": 126661000,
+      "graph": 135332100,
+      "total": 139685300
+    },
+    {
+      "block": 27,
+      "warmup": false,
+      "condition": "baseline/workspace/fresh",
+      "ns": 104122200,
+      "local": 51839500,
+      "graph": 60420300,
+      "total": 64222000
+    },
+    {
+      "block": 27,
+      "warmup": false,
+      "condition": "baseline/workspace/batch",
+      "ns": 57920600,
+      "local": 44478100,
+      "graph": 52741900,
+      "total": 57651900
+    },
+    {
+      "block": 28,
+      "warmup": false,
+      "condition": "baseline/workspace/batch",
+      "ns": 54542100,
+      "local": 43041100,
+      "graph": 50715100,
+      "total": 54233300
+    },
+    {
+      "block": 28,
+      "warmup": false,
+      "condition": "baseline/installed/batch",
+      "ns": 129570600,
+      "local": 118851400,
+      "graph": 125770400,
+      "total": 129294200
+    },
+    {
+      "block": 28,
+      "warmup": false,
+      "condition": "baseline/installed/fresh",
+      "ns": 165492800,
+      "local": 115034800,
+      "graph": 122387100,
+      "total": 126585200
+    },
+    {
+      "block": 28,
+      "warmup": false,
+      "condition": "candidate/workspace/batch",
+      "ns": 68131400,
+      "local": 52325400,
+      "graph": 63438100,
+      "total": 67834300
+    },
+    {
+      "block": 28,
+      "warmup": false,
+      "condition": "candidate/installed/fresh",
+      "ns": 166477800,
+      "local": 115798200,
+      "graph": 123865200,
+      "total": 127812200
+    },
+    {
+      "block": 28,
+      "warmup": false,
+      "condition": "candidate/workspace/fresh",
+      "ns": 99639100,
+      "local": 48445000,
+      "graph": 57408500,
+      "total": 60928400
+    },
+    {
+      "block": 28,
+      "warmup": false,
+      "condition": "candidate/installed/batch",
+      "ns": 134830700,
+      "local": 123817000,
+      "graph": 130993200,
+      "total": 134553400
+    },
+    {
+      "block": 28,
+      "warmup": false,
+      "condition": "baseline/workspace/fresh",
+      "ns": 105774700,
+      "local": 53619300,
+      "graph": 61208500,
+      "total": 65878000
+    },
+    {
+      "block": 29,
+      "warmup": false,
+      "condition": "baseline/workspace/fresh",
+      "ns": 97599700,
+      "local": 46881000,
+      "graph": 53853200,
+      "total": 57867500
+    },
+    {
+      "block": 29,
+      "warmup": false,
+      "condition": "baseline/workspace/batch",
+      "ns": 60362700,
+      "local": 46569200,
+      "graph": 55796400,
+      "total": 60116900
+    },
+    {
+      "block": 29,
+      "warmup": false,
+      "condition": "baseline/installed/batch",
+      "ns": 136612800,
+      "local": 124084700,
+      "graph": 131678900,
+      "total": 136179100
+    },
+    {
+      "block": 29,
+      "warmup": false,
+      "condition": "baseline/installed/fresh",
+      "ns": 179317800,
+      "local": 121342200,
+      "graph": 128888900,
+      "total": 133424800
+    },
+    {
+      "block": 29,
+      "warmup": false,
+      "condition": "candidate/workspace/batch",
+      "ns": 72322100,
+      "local": 53521000,
+      "graph": 67474000,
+      "total": 72013000
+    },
+    {
+      "block": 29,
+      "warmup": false,
+      "condition": "candidate/installed/fresh",
+      "ns": 172708400,
+      "local": 120918100,
+      "graph": 128236200,
+      "total": 132299000
+    },
+    {
+      "block": 29,
+      "warmup": false,
+      "condition": "candidate/workspace/fresh",
+      "ns": 102575400,
+      "local": 50972000,
+      "graph": 59018200,
+      "total": 64560100
+    },
+    {
+      "block": 29,
+      "warmup": false,
+      "condition": "candidate/installed/batch",
+      "ns": 134338500,
+      "local": 119299300,
+      "graph": 129678400,
+      "total": 134058900
+    },
+    {
+      "block": 30,
+      "warmup": false,
+      "condition": "candidate/installed/fresh",
+      "ns": 164430600,
+      "local": 115914700,
+      "graph": 123196100,
+      "total": 126879000
+    },
+    {
+      "block": 30,
+      "warmup": false,
+      "condition": "candidate/workspace/fresh",
+      "ns": 101560900,
+      "local": 52396300,
+      "graph": 60232600,
+      "total": 63842400
+    },
+    {
+      "block": 30,
+      "warmup": false,
+      "condition": "candidate/installed/batch",
+      "ns": 132247200,
+      "local": 117672300,
+      "graph": 126437000,
+      "total": 131939700
+    },
+    {
+      "block": 30,
+      "warmup": false,
+      "condition": "baseline/workspace/fresh",
+      "ns": 99393900,
+      "local": 47214500,
+      "graph": 54312900,
+      "total": 57778400
+    },
+    {
+      "block": 30,
+      "warmup": false,
+      "condition": "baseline/workspace/batch",
+      "ns": 61178100,
+      "local": 46691200,
+      "graph": 56808000,
+      "total": 60933900
+    },
+    {
+      "block": 30,
+      "warmup": false,
+      "condition": "baseline/installed/batch",
+      "ns": 134547500,
+      "local": 121662400,
+      "graph": 129227800,
+      "total": 134160500
+    },
+    {
+      "block": 30,
+      "warmup": false,
+      "condition": "baseline/installed/fresh",
+      "ns": 173866300,
+      "local": 120439500,
+      "graph": 128087100,
+      "total": 132012700
+    },
+    {
+      "block": 30,
+      "warmup": false,
+      "condition": "candidate/workspace/batch",
+      "ns": 69644700,
+      "local": 54377600,
+      "graph": 64516800,
+      "total": 69331600
+    },
+    {
+      "block": 31,
+      "warmup": false,
+      "condition": "candidate/installed/batch",
+      "ns": 138823500,
+      "local": 125765700,
+      "graph": 133835600,
+      "total": 138559000
+    },
+    {
+      "block": 31,
+      "warmup": false,
+      "condition": "baseline/workspace/fresh",
+      "ns": 101915400,
+      "local": 47736000,
+      "graph": 54866400,
+      "total": 60713700
+    },
+    {
+      "block": 31,
+      "warmup": false,
+      "condition": "baseline/workspace/batch",
+      "ns": 62145100,
+      "local": 48957100,
+      "graph": 56535700,
+      "total": 61864900
+    },
+    {
+      "block": 31,
+      "warmup": false,
+      "condition": "baseline/installed/batch",
+      "ns": 135265300,
+      "local": 123523000,
+      "graph": 131173100,
+      "total": 134950500
+    },
+    {
+      "block": 31,
+      "warmup": false,
+      "condition": "baseline/installed/fresh",
+      "ns": 168682600,
+      "local": 118654400,
+      "graph": 126386200,
+      "total": 130337800
+    },
+    {
+      "block": 31,
+      "warmup": false,
+      "condition": "candidate/workspace/batch",
+      "ns": 64628300,
+      "local": 52335200,
+      "graph": 59968300,
+      "total": 64378900
+    },
+    {
+      "block": 31,
+      "warmup": false,
+      "condition": "candidate/installed/fresh",
+      "ns": 165604900,
+      "local": 112525100,
+      "graph": 120201600,
+      "total": 125895800
+    },
+    {
+      "block": 31,
+      "warmup": false,
+      "condition": "candidate/workspace/fresh",
+      "ns": 106605300,
+      "local": 53372200,
+      "graph": 61888000,
+      "total": 66636800
+    },
+    {
+      "block": 32,
+      "warmup": false,
+      "condition": "candidate/workspace/batch",
+      "ns": 68283500,
+      "local": 53139700,
+      "graph": 63730500,
+      "total": 67908700
+    },
+    {
+      "block": 32,
+      "warmup": false,
+      "condition": "candidate/installed/fresh",
+      "ns": 182560200,
+      "local": 126307200,
+      "graph": 133839800,
+      "total": 139451500
+    },
+    {
+      "block": 32,
+      "warmup": false,
+      "condition": "candidate/workspace/fresh",
+      "ns": 106551200,
+      "local": 51781600,
+      "graph": 59792500,
+      "total": 65546800
+    },
+    {
+      "block": 32,
+      "warmup": false,
+      "condition": "candidate/installed/batch",
+      "ns": 134038700,
+      "local": 122419300,
+      "graph": 130195800,
+      "total": 133794200
+    },
+    {
+      "block": 32,
+      "warmup": false,
+      "condition": "baseline/workspace/fresh",
+      "ns": 92950600,
+      "local": 45307200,
+      "graph": 52370500,
+      "total": 55858400
+    },
+    {
+      "block": 32,
+      "warmup": false,
+      "condition": "baseline/workspace/batch",
+      "ns": 59378600,
+      "local": 47046600,
+      "graph": 54908500,
+      "total": 59137300
+    },
+    {
+      "block": 32,
+      "warmup": false,
+      "condition": "baseline/installed/batch",
+      "ns": 136673900,
+      "local": 124263400,
+      "graph": 131544800,
+      "total": 136353800
+    },
+    {
+      "block": 32,
+      "warmup": false,
+      "condition": "baseline/installed/fresh",
+      "ns": 176534200,
+      "local": 121556300,
+      "graph": 130106600,
+      "total": 133910500
+    },
+    {
+      "block": 33,
+      "warmup": false,
+      "condition": "candidate/workspace/fresh",
+      "ns": 108254000,
+      "local": 55911700,
+      "graph": 64962200,
+      "total": 68776500
+    },
+    {
+      "block": 33,
+      "warmup": false,
+      "condition": "candidate/installed/batch",
+      "ns": 141804700,
+      "local": 128869800,
+      "graph": 136487500,
+      "total": 141454600
+    },
+    {
+      "block": 33,
+      "warmup": false,
+      "condition": "baseline/workspace/fresh",
+      "ns": 106419200,
+      "local": 50016500,
+      "graph": 59723800,
+      "total": 64934700
+    },
+    {
+      "block": 33,
+      "warmup": false,
+      "condition": "baseline/workspace/batch",
+      "ns": 62360400,
+      "local": 46368500,
+      "graph": 57709800,
+      "total": 62088400
+    },
+    {
+      "block": 33,
+      "warmup": false,
+      "condition": "baseline/installed/batch",
+      "ns": 131585500,
+      "local": 120112900,
+      "graph": 127525600,
+      "total": 131348200
+    },
+    {
+      "block": 33,
+      "warmup": false,
+      "condition": "baseline/installed/fresh",
+      "ns": 175106400,
+      "local": 122247300,
+      "graph": 130996800,
+      "total": 134849300
+    },
+    {
+      "block": 33,
+      "warmup": false,
+      "condition": "candidate/workspace/batch",
+      "ns": 71007400,
+      "local": 54773000,
+      "graph": 66300100,
+      "total": 70755500
+    },
+    {
+      "block": 33,
+      "warmup": false,
+      "condition": "candidate/installed/fresh",
+      "ns": 162543800,
+      "local": 114689100,
+      "graph": 122182000,
+      "total": 125848400
+    }
+  ]
+}
