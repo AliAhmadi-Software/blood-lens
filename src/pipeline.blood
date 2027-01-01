@@ -1,8 +1,12 @@
 namespace lens
 
-// A directory job owns one producer count. Only the last directory may close
-// the queue, after every child and source file has been published. Readers
-// drain already queued jobs even after close. No state survives a request.
+// Prioritize directory discovery so a small subtree never waits behind a long
+// queue of ordinary reads. One permit represents one ready job. The final
+// producer adds a stop permit for every lane. Jobs always win over stops.
+struct Ready {
+    folders:Vec<str> = [""], large:Vec<Job> = [], small:Vec<Job> = [],
+    producers:u64=1
+}
 struct Lane { files:Vec<Slot> = [], modules:Vec<str> = [], ok:bool=true }
 
 fn read_job(root:str, timing:bool, move job:Job) -> Slot needs { WinIO, std.sys.Fs, std.sys.Clock } {
@@ -15,10 +19,28 @@ fn read_job(root:str, timing:bool, move job:Job) -> Slot needs { WinIO, std.sys.
     }
     move x
 }
-fn consume(root:str, py:bool, timing:bool, jobs:std.sync.Channel<Job>, dirs:std.sync.Atomic<i64>, mut lane:Lane)
+fn take_job(mut q:Ready) -> Option<Job> {
+    if !q.folders.is_empty() { return .Some(Job {path:q.folders.pop() ?? ""}) }
+    if !q.large.is_empty() { return try q.large.pop() }
+    try q.small.pop()
+}
+fn publish(mut q:Ready, mut d:Folder, width:u64) -> u64 {
+    let count=d.children.len()+d.files.len()
+    q.producers=q.producers-1+d.children.len()
+    while !d.children.is_empty() { q.folders.push(d.children.pop() ?? "") }
+    while !d.files.is_empty() {
+        let f=d.files.pop() ?? Job {path:""}
+        if f.size>=32768 { q.large.push(move f) } else { q.small.push(move f) }
+    }
+    if q.producers==0 { return count+width }
+    count
+}
+fn consume(root:str, py:bool, timing:bool, jobs:std.sync.Mutex<Ready>,
+           available:std.sync.Semaphore, width:u64, mut lane:Lane)
     needs { WinIO, std.sys.Fs, std.sys.Clock } {
     while true {
-        let next:Option<Job> = try jobs.recv()
+        available.acquire(1)
+        let next=jobs.with { mut q => take_job(mut q) }
         let .Some(item)=next else { break }
         if item.lang!=0 {
             lane.files.push(read_job(root,timing,move item))
@@ -27,35 +49,22 @@ fn consume(root:str, py:bool, timing:bool, jobs:std.sync.Channel<Job>, dirs:std.
         let d=Folder { prefix:move item.path }
         visit(root,py,mut d)
         if !d.ok { lane.ok=false }
-        for p in move d.children {
-            let _=dirs.fetch_add(1,.Relaxed)
-            let _=jobs.send(Job {path:move p})
-        }
+        let added=jobs.with { mut q => publish(mut q,mut d,width) }
+        if added!=0 { available.release(added) }
         for m in move d.modules { lane.modules.push(move m) }
-        // Issue the largest reads of each directory first to limit stragglers.
-        let front:u64=0
-        for i in 0..d.files.len() {
-            if d.files[i].size>=32768 {
-                if i!=front { d.files.swap(i,front) }
-                front=front+1
-            }
-        }
-        for f in move d.files { let _=jobs.send(move f) }
-        if dirs.fetch_add(-1,.AcqRel)==1 { jobs.close() }
     }
 }
 fn pipeline(root:str, py:bool, timing:bool, mut slots:Vec<Slot>, mut mods:Map<str,str>) -> bool
     needs { WinIO,std.sys.Fs,std.tasks.Tasks,std.sys.Clock } {
-    let jobs=std.sync.Channel.unbounded<Job>()
-    let dirs=std.sync.Atomic.new<i64>(1)
-    let _=jobs.send(Job {path:""})
+    let jobs=std.sync.Mutex.new<Ready>(Ready {})
+    let available=std.sync.Semaphore.new(1)
     let lanes:Vec<Lane> = []
     let width=std.tasks.Tasks.width()
     for _ in 0..width { lanes.push(Lane {}) }
     std.tasks.par_for_chunks_mut<Lane>(mut lanes.items.slice_mut(0,width),1) { _, mut chunk =>
-        for lane in mut chunk { consume(root,py,timing,jobs,dirs,mut lane) }
+        for lane in mut chunk { consume(root,py,timing,jobs,available,width,mut lane) }
     }
-    std.sync.Channel.release(move jobs)
+    let _=std.sync.Mutex.into_inner(move jobs)
     let total:u64=0
     for lane in lanes { total=total+lane.files.len() }
     slots=Vec.with_capacity<Slot>(total)
