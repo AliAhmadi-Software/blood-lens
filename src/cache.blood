@@ -1,0 +1,62 @@
+namespace lens
+
+// Disk format v6. A verified base and independent latest per-file overrides.
+// Neither pointers nor source text are persisted.
+fn digest(data: [u8]) -> str { std.enc.hex_32(std.crypto.sha256(data)) }
+fn fingerprint(p: str,s: str,layout_id: str) -> str {
+    let code = digest(s)
+    digest("lens.6.0\t$layout_id\t$p\t$code")
+}
+fn packed(x: Slot) -> str {
+    let payload = std.json.encode(x.part)
+    let id = digest("${x.stamp}$payload")
+    "${x.stamp}$id$payload"
+}
+fn restore(mut x: Slot) -> bool {
+    let row = x.saved
+    if row.len() <= 128 || !row.is_char_boundary(128) || !row.is_char_boundary(64) { return false }
+    if row[0..64] != x.stamp { return false }
+    let payload = row[128..row.len()].clone()
+    if digest("${x.stamp}$payload") != row[64..128] { return false }
+    let parsed: Option<Part> = try std.json.decode<Part>(payload)
+    let .Some(part) = parsed else { return false }
+    x.part = move part
+    true
+}
+fn prepare(folder: str, mut slots: Vec<Slot>) needs { std.sys.Fs } fails { std.sys.IoError } {
+    if folder == "" { return }
+    std.sys.Fs.make_dir_all(folder)?
+    let body = std.sys.Fs.read_text("$folder/base.lens") ?? ""
+    let data = Map.new<str,str>()
+    for row in body.lines() {
+        let i = row.find("\t") ?? row.len()
+        if i < row.len() { data.insert(row[0..i].clone(),row[i+1..row.len()].clone()) }
+    }
+    let patches = Set.new<str>()
+    for e in std.sys.Fs.list(folder)? {
+        if e.name.ends_with(".part") && e.kind is .File { let _ = patches.insert(e.name.clone()) }
+    }
+    for x in mut slots {
+        let key = "${digest(x.path)}.part"
+        if patches.contains(key) {
+            x.saved = std.sys.Fs.read_text("$folder/$key") ?? ""
+        } else { x.saved = data.remove(x.path) ?? "" }
+    }
+}
+fn save_one(folder: str,x: Slot) needs { std.sys.Fs } fails { std.sys.IoError } {
+    if folder != "" && x.mode != 3 && x.mode != 4 && x.mode != 1 {
+        std.sys.Fs.write_atomic("$folder/${digest(x.path)}.part",packed(x))?
+    }
+}
+fn checkpoint(folder: str,slots: Vec<Slot>) needs { std.sys.Fs } fails { std.sys.IoError } {
+    if folder == "" { return }
+    if std.sys.Fs.exists("$folder/base.lens")? {
+        for x in slots { save_one(folder,x)? }
+        return
+    }
+    let buf = std.bytes.Bytes.new()
+    for x in slots {
+        if x.mode != 3 { buf.push_str(x.path); buf.push_byte(9); buf.push_str(packed(x)); buf.push_byte(10) }
+    }
+    std.sys.Fs.write_atomic("$folder/base.lens",buf)?
+}

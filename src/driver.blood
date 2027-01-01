@@ -1,0 +1,241 @@
+namespace lens
+struct Fact { k: u32, row: u32, v: str, alias: str = "" }
+struct Samples {
+    reason: u32 = 0, read_ns: u64 = 0, parse_ns: u64 = 0, link_ns: u64 = 0
+}
+struct Slot {
+    path: str, lang: u32, active: bool = false, hint: u64 = 65536,
+    samples: Samples = Samples {}, part: Part = blank(),
+    stamp: str = "", saved: str = "", text: str = "",
+    facts: Vec<Fact> = [], calls: u64 = 0, mode: u32 = 0, err: u32 = 0
+}
+fn update(mut x: Slot, root: str, idx: Layout, disk: bool, native: bool) needs { WinIO, std.sys.Fs, std.sys.Clock } {
+    let t0 = std.time.Timer.start()
+    x.samples = Samples {}
+    let data: Option<str> = load_source("$root/${x.path}",native,x.hint)
+    x.samples.read_ns = t0.elapsed_ns()
+    let .Some(s) = data else {
+        x.mode = 3; x.facts.clear(); x.text = ""; x.calls = 0; x.stamp = ""
+        return
+    }
+    if s.len() > 4194304 {
+        x.mode = 3; x.facts.clear(); x.text = ""; x.calls = 0; x.stamp = ""
+        return
+    }
+    if x.mode != 3 && !x.part.body.is_empty() && x.text == s { x.mode = 1; return }
+    if disk {
+        x.stamp = fingerprint(x.path,s,idx.signature)
+        if !x.saved.is_empty() && restore(mut x) {
+            x.text = move s; x.mode = 4; x.saved = ""
+            return
+        }
+        x.saved = ""
+    }
+    x.mode = 0
+    x.err = 0
+    x.calls = 0
+    x.facts.clear()
+    let started = t0.elapsed_ns()
+    if x.lang == 2 {
+        x.active = network_source(s)
+        let count = parse_python(s,x.active,mut x.facts,mut x.samples)
+        if count is .Some(n) { x.calls = n }
+    } else {
+        x.samples.reason = parse_modules(s,x.lang,mut x.facts)
+    }
+    if x.samples.reason != 0 { x.err = 1 }
+    x.samples.parse_ns = t0.elapsed_ns() - started
+    x.text = move s
+}
+fn lang(p: str, py: bool) -> u32 {
+    if p.ends_with(".py") { return 2 }
+    if py { return 0 }
+    if p.ends_with(".go") { return 1 }
+    if p.ends_with(".js") || p.ends_with(".cjs") || p.ends_with(".mjs") || p.ends_with(".jsx") { return 3 }
+    0
+}
+fn gather(root: str, prefix: str, py: bool, mut v: Vec<Slot>, mut cache: Map<str,Slot>, mut mods: Map<str,str>) needs { std.sys.Fs } fails { std.sys.IoError } {
+    let list = std.sys.Fs.list("$root/$prefix")?
+    for entry in list {
+        let n = entry.name
+        let p = "$prefix$n"
+        if entry.kind is .Dir {
+            if "|.git|.hg|.venv|venv|__pycache__|node_modules|vendor|dist|build|.next|.cache|coverage|.tox|target|site-packages|dist-packages|".contains("|$n|") { continue }
+            gather(root,"$p/",py,mut v,mut cache,mut mods)?
+        } else if entry.kind is .File {
+            if n == "go.mod" && !py {
+                let body = std.sys.Fs.read_text("$root/$p") ?? ""
+                for ln in body.lines() {
+                    let s = ln.trim()
+                    if s.starts_with("module ") { mods.insert(prefix.clone(),s[7..s.len()].trim().replace("\"","")); break }
+                }
+            }
+            let l = lang(n,py)
+            if l == 0 { continue }
+            let prev = cache.remove(p)
+            if prev is .Some(old) { v.push(move old) }
+            else { v.push(Slot { path: p.clone(), lang: l }) }
+        }
+    }
+}
+
+fn refresh(mut x: Slot, root: str, idx: Layout, disk: bool, native: bool) needs { std.sys.Fs, WinIO, std.sys.Clock } {
+    update(mut x,root,idx,disk,native)
+    let t0 = std.time.Timer.start()
+    if x.mode != 1 && x.mode != 4 {
+        let part = resolve(x,idx)
+        x.part = move part
+    }
+    x.samples.link_ns = t0.elapsed_ns()
+    x.saved = ""
+    x.facts.clear()
+}
+fn stats(slots: Vec<Slot>, start: std.time.Timer, walked: u64, parsed: u64, done: u64, touched: str)
+    needs { std.sys.Stdio,std.sys.Clock,std.tasks.Tasks } fails { std.sys.IoError } {
+    let count = slots.len()
+    let hits: u64 = 0
+    let disk: u64 = 0
+    let edits: u64 = 0 // Reserved for wire compatibility.
+    let bad: u64 = 0
+    let bytes: u64 = 0
+    for x in slots {
+        if touched != "" && x.path != touched {
+            if x.mode != 3 { hits = hits + 1 }
+        } else {
+            if x.mode == 1 { hits = hits + 1 }
+            if x.mode == 4 { disk = disk + 1 }
+        }
+        if x.mode == 3 { bad = bad + 1 }
+        bytes = bytes + x.text.len()
+    }
+    let total = start.elapsed_ns()
+    let workers = std.tasks.Tasks.width()
+    let scope_files = if touched == "" { count } else { 1 }
+    std.sys.Stdio.write_out("scan\t$count\t$bytes\t$bad\t$hits\t$edits\t$walked\t$parsed\t$done\t$total\t$workers\t$disk\t$scope_files\n")?
+}
+pub fn main() fails { std.sys.IoError } {
+    provide { std.sys.Host, std.tasks.PoolTasks, WinIO } {
+        let args = std.os.args()
+        if args.len() < 2 { std.sys.Stdio.write_out("Usage: blood-lens ROOT REPORT.tsv [watch|batch] [cache] [py] [profile] [std-io]\n")?; return }
+        let root = args[0].clone()
+        let dest = args[1].clone()
+        let flags: Vec<str> = []
+        for i in 2..args.len() {
+            let item=args[i]
+            if item!="batch" && item!="watch" && item!="py" && item!="profile" && item!="cache" && item!="std-io" {
+                std.sys.Stdio.write_out("Unknown option: $item\n")?
+                return
+            }
+            flags.push(item.clone())
+        }
+        let batch=flags.contains("batch")
+        if batch && (flags.contains("watch") || flags.contains("cache")) {
+            std.sys.Stdio.write_out("Batch mode requires a fresh graph for each scan. Omit watch and cache.\n")?
+            return
+        }
+        let keep = !batch && flags.contains("watch")
+        let use_disk = !batch && flags.contains("cache")
+        let native = !flags.contains("std-io")
+        let folder = if !use_disk { "" } else { "$dest.blood.cache" }
+        let cache = Map.new<str,Slot>()
+        let previous = ""
+        if batch { std.sys.Stdio.write_out("ready\n")? }
+        while true {
+            if batch {
+                let request=std.bytes.Bytes.new()
+                if std.sys.Stdio.read_in(mut request)?==0 || (request.to_str() ?? "").trim()=="quit" { return }
+            }
+            let time = std.time.Timer.start()
+            let mods = Map.new<str,str>()
+            let slots: Vec<Slot> = []
+            if !native || !discover(root,flags.contains("py"),mut slots,mut mods) {
+                slots.clear()
+                mods=Map.new<str,str>()
+                gather(root,"",flags.contains("py"),mut slots,mut cache,mut mods)?
+            }
+            if keep && native && !cache.is_empty() {
+                for x in mut slots {
+                    if cache.remove(x.path) is .Some(saved) {
+                        let size = x.hint
+                        x = move saved
+                        x.hint = size
+                    }
+                }
+            }
+            if native && !keep && !use_disk && slots.len()>128 {
+                // Prioritise long parses to avoid waiting on one large file at the end.
+                let front:u64=0
+                for i in 0..slots.len() {
+                    if slots[i].hint>=32768 {
+                        if front!=i { slots.swap(front,i) }
+                        front=front+1
+                    }
+                }
+            }
+            cache = Map.new<str,Slot>()
+            let idx = layout(slots,mods)
+            idx.signature = "v6/${idx.signature}"
+            if (keep || use_disk) && previous != idx.signature {
+                for x in mut slots { x.part = blank() }
+                prepare(folder,mut slots)?
+            }
+            previous = idx.signature.clone()
+            let walked = time.elapsed_ns()
+            let count = slots.len()
+            std.tasks.par_for_chunks_mut<Slot>(mut slots.items.slice_mut(0,count),1) { _, mut chunk =>
+                for x in mut chunk { refresh(mut x,root,idx,use_disk,native) }
+            }
+            let parsed = time.elapsed_ns()
+            let v = initial(slots)
+            let done = time.elapsed_ns()
+            write_graph(dest,slots,v,native)?
+            checkpoint(folder,slots)?
+            stats(slots,time,walked,parsed,done,"")?
+            if flags.contains("profile") {
+                let report = std.bytes.Bytes.new()
+                for x in slots {
+                    let a = x.samples
+                    report.push_str("${x.path}\t${a.read_ns}\t${a.parse_ns}\t${a.link_ns}\t${a.reason}\n")
+                }
+                std.sys.Fs.write("$dest.profile",std.bytes.Bytes.into_vec(move report))?
+            }
+            if batch { continue }
+            if !keep { break }
+            while true {
+                let cmd = std.bytes.Bytes.new()
+                if std.sys.Stdio.read_in(mut cmd)? == 0 { return }
+                let input = cmd.to_str() ?? ""
+                let request = input.trim()
+                if request == "quit" { return }
+                if !request.starts_with("edit ") { break }
+                let changed = request[5..request.len()].trim().replace("\\","/")
+                if !idx.files.contains(changed) { break }
+                let tick = std.time.Timer.start()
+                let st: Option<std.sys.Stat> = try std.sys.Fs.lstat("$root/$changed")
+                let .Some(info) = st else { break }
+                if !(info.kind is .File) { break }
+                let walked_edit = tick.elapsed_ns()
+                let topology = false
+                let api_changed = false
+                for x in mut slots {
+                    if x.path != changed { continue }
+                    let before = x.part.targets.clone()
+                    let original = std.json.encode(x.part.api)
+                    let was_bad = x.mode == 3
+                    refresh(mut x,root,idx,use_disk,native)
+                    topology = before != x.part.targets
+                    api_changed = original != std.json.encode(x.part.api) || was_bad != (x.mode == 3)
+                    save_one(folder,x)?
+                    break
+                }
+                let updated = tick.elapsed_ns()
+                if topology { repair(mut v,slots,changed) }
+                if api_changed { v.routing = routes(slots) }
+                let ready = tick.elapsed_ns()
+                write_graph(dest,slots,v,native)?
+                stats(slots,tick,walked_edit,updated,ready,changed)?
+            }
+            for x in move slots { let key = x.path.clone(); cache.insert(move key,move x) }
+        }
+    }
+}
