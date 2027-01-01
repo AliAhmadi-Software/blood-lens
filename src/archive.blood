@@ -1,0 +1,65 @@
+namespace lens
+// Read uncompressed POSIX ustar directly. No extraction, index or persisted facts.
+// Reject unsupported headers instead of returning a plausible partial graph.
+fn octal(field:[u8]) -> Option<u64> {
+    let v:u64=0
+    let any=false
+    let ended=false
+    for b in field {
+        if b==0 || b==32 { if any { ended=true }; continue }
+        if b<48 || b>55 || ended { return .None }
+        v=v*8+b.to_u64()-48
+        any=true
+    }
+    if !any { return .None }
+    .Some(v)
+}
+fn tar_name(field:[u8]) -> Option<str> {
+    let end=std.bytes.find_byte(field,0,field.len(),0)
+    try std.bytes.to_str(field[0..end])
+}
+fn tar_files(data:[u8], py:bool, mut files:Vec<Slot>, mut mods:Map<str,str>) -> bool {
+    let seen=Set.new<str>()
+    let off:u64=0
+    while off+512<=data.len() {
+        let hdr=data[off..off+512]
+        if hdr[0]==0 {
+            if off+1024>data.len() { return false }
+            for b in data[off..data.len()] { if b!=0 { return false } }
+            return true
+        }
+        let .Some(sum)=octal(hdr[148..156]) else { return false }
+        let check:u64=0
+        for i in 0..512 {
+            check=check+if i>=148 && i<156 { 32 } else { hdr[i].to_u64() }
+        }
+        if check!=sum || (tar_name(hdr[257..263]) ?? "")!="ustar" { return false }
+        let .Some(size)=octal(hdr[124..136]) else { return false }
+        let .Some(name)=tar_name(hdr[0..100]) else { return false }
+        let .Some(prefix)=tar_name(hdr[345..500]) else { return false }
+        let path=join(prefix,name)
+        if path.starts_with("./") { path=path[2..path.len()].clone() }
+        let start=off+512
+        off=start+((size+511)/512)*512
+        if off>data.len() { return false }
+        if hdr[156]==53 { continue }
+        if hdr[156]!=48 && hdr[156]!=0 { return false }
+        if path.contains("\\") || path.contains(":") || path.contains("\t") ||
+           path.contains("\r") || path.contains("\n") || seen.contains(path) { return false }
+        let ignored=false
+        for component in path.split("/") {
+            if component=="" || component=="." || component==".." { return false }
+            if excluded(component) { ignored=true }
+        }
+        if ignored { continue }
+        let _=seen.insert(path.clone())
+        let source=data[start..start+size]
+        if !py && (path=="go.mod" || path.ends_with("/go.mod")) {
+            module_name(path[0..path.len()-6].clone(),std.bytes.to_str(source) ?? "",mut mods)
+        }
+        let l=lang(path,py)
+        if l==0 { continue }
+        files.push(Slot { path:move path,lang:l,hint:size,offset:start,mode:3 })
+    }
+    false
+}

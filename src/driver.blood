@@ -4,7 +4,7 @@ struct Samples {
     reason: u32 = 0, read_ns: u64 = 0, parse_ns: u64 = 0, link_ns: u64 = 0
 }
 struct Slot {
-    path: str, lang: u32, active: bool = false, hint: u64 = 65536,
+    path: str, lang: u32, active: bool = false, offset: u64 = 0, hint: u64 = 65536,
     samples: Samples = Samples {}, part: Part = blank(),
     stamp: str = "", saved: str = "", text: str = "",
     facts: Vec<Fact> = [], calls: u64 = 0, mode: u32 = 0, err: u32 = 0
@@ -31,21 +31,31 @@ fn update(mut x: Slot, root: str, idx: Layout, disk: bool, native: bool) needs {
         }
         x.saved = ""
     }
+    x.text = move s
+    analyze(mut x)
+}
+fn excluded(n:str) -> bool { "|.git|.hg|.venv|venv|__pycache__|node_modules|vendor|dist|build|.next|.cache|coverage|.tox|target|site-packages|dist-packages|".contains("|$n|") }
+fn module_name(prefix:str,body:str,mut mods:Map<str,str>) {
+    for ln in body.lines() {
+        let s=ln.trim()
+        if s.starts_with("module ") { mods.insert(prefix.clone(),s[7..s.len()].trim().replace("\"","")); break }
+    }
+}
+fn analyze(mut x:Slot) needs { std.sys.Clock } {
+    let clock=std.time.Timer.start()
     x.mode = 0
     x.err = 0
     x.calls = 0
     x.facts.clear()
-    let started = t0.elapsed_ns()
     if x.lang == 2 {
-        x.active = network_source(s)
-        let count = parse_python(s,x.active,mut x.facts,mut x.samples)
+        x.active = network_source(x.text)
+        let count = parse_python(x.text,x.active,mut x.facts,mut x.samples)
         if count is .Some(n) { x.calls = n }
     } else {
-        x.samples.reason = parse_modules(s,x.lang,mut x.facts)
+        x.samples.reason = parse_modules(x.text,x.lang,mut x.facts)
     }
     if x.samples.reason != 0 { x.err = 1 }
-    x.samples.parse_ns = t0.elapsed_ns() - started
-    x.text = move s
+    x.samples.parse_ns = clock.elapsed_ns()
 }
 fn lang(p: str, py: bool) -> u32 {
     if p.ends_with(".py") { return 2 }
@@ -60,15 +70,12 @@ fn gather(root: str, prefix: str, py: bool, mut v: Vec<Slot>, mut cache: Map<str
         let n = entry.name
         let p = "$prefix$n"
         if entry.kind is .Dir {
-            if "|.git|.hg|.venv|venv|__pycache__|node_modules|vendor|dist|build|.next|.cache|coverage|.tox|target|site-packages|dist-packages|".contains("|$n|") { continue }
+            if excluded(n) { continue }
             gather(root,"$p/",py,mut v,mut cache,mut mods)?
         } else if entry.kind is .File {
             if n == "go.mod" && !py {
                 let body = std.sys.Fs.read_text("$root/$p") ?? ""
-                for ln in body.lines() {
-                    let s = ln.trim()
-                    if s.starts_with("module ") { mods.insert(prefix.clone(),s[7..s.len()].trim().replace("\"","")); break }
-                }
+                module_name(prefix,body,mut mods)
             }
             let l = lang(n,py)
             if l == 0 { continue }
@@ -116,22 +123,24 @@ fn stats(slots: Vec<Slot>, start: std.time.Timer, walked: u64, parsed: u64, done
 pub fn main() fails { std.sys.IoError } {
     provide { std.sys.Host, std.tasks.PoolTasks, WinIO } {
         let args = std.os.args()
-        if args.len() < 2 { std.sys.Stdio.write_out("Usage: blood-lens ROOT REPORT.tsv [watch|batch] [cache] [py] [profile] [std-io]\n")?; return }
+        if args.len() < 2 { std.sys.Stdio.write_out("Usage: blood-lens ROOT REPORT.tsv [watch|batch] [cache] [py] [profile] [std-io] [ustar]\n")?; return }
         let root = args[0].clone()
         let dest = args[1].clone()
         let flags: Vec<str> = []
         for i in 2..args.len() {
             let item=args[i]
-            if item!="batch" && item!="watch" && item!="py" && item!="profile" && item!="cache" && item!="std-io" {
-                std.sys.Stdio.write_out("Unknown option: $item\n")?
-                return
+            if item!="batch" && item!="watch" && item!="py" && item!="profile" && item!="cache" && item!="std-io" && item!="ustar" {
+                fail std.sys.IoError { path: "Unknown option: $item",kind:.Invalid }
             }
             flags.push(item.clone())
         }
+        let archive=flags.contains("ustar")
+        if archive && (flags.contains("cache") || flags.contains("watch")) {
+            fail std.sys.IoError { path: "ustar requires a full scan",kind:.Invalid }
+        }
         let batch=flags.contains("batch")
         if batch && (flags.contains("watch") || flags.contains("cache")) {
-            std.sys.Stdio.write_out("Batch mode requires a fresh graph for each scan. Omit watch and cache.\n")?
-            return
+            fail std.sys.IoError { path: "batch requires a full scan",kind:.Invalid }
         }
         let keep = !batch && flags.contains("watch")
         let use_disk = !batch && flags.contains("cache")
@@ -148,7 +157,15 @@ pub fn main() fails { std.sys.IoError } {
             let time = std.time.Timer.start()
             let mods = Map.new<str,str>()
             let slots: Vec<Slot> = []
-            if !native || !discover(root,flags.contains("py"),mut slots,mut mods) {
+            let data=std.bytes.Bytes.new()
+            if archive {
+                let info=std.sys.Fs.lstat(root)?
+                data=std.bytes.Bytes.with_capacity(info.len)
+                std.sys.Fs.read_into(root,mut data)?
+                if !tar_files(data,flags.contains("py"),mut slots,mut mods) {
+                    fail std.sys.IoError { path: "Invalid or unsupported ustar archive", kind:.Invalid }
+                }
+            } else if !native || !discover(root,flags.contains("py"),mut slots,mut mods) {
                 slots.clear()
                 mods=Map.new<str,str>()
                 gather(root,"",flags.contains("py"),mut slots,mut cache,mut mods)?
@@ -183,7 +200,21 @@ pub fn main() fails { std.sys.IoError } {
             let walked = time.elapsed_ns()
             let count = slots.len()
             std.tasks.par_for_chunks_mut<Slot>(mut slots.items.slice_mut(0,count),1) { _, mut chunk =>
-                for x in mut chunk { refresh(mut x,root,idx,use_disk,native) }
+                for x in mut chunk {
+                    if archive {
+                        let io=std.time.Timer.start()
+                        if x.hint<=4194304 {
+                            let code:Option<str> = try data.to_str_range(x.offset,x.offset+x.hint)
+                            x.samples.read_ns=io.elapsed_ns()
+                            if code is .Some(body) { x.text=move body; analyze(mut x) }
+                        }
+                        let linked=std.time.Timer.start()
+                        let part=resolve(x,idx)
+                        x.part=move part
+                        x.samples.link_ns=linked.elapsed_ns()
+                        x.facts.clear()
+                    } else { refresh(mut x,root,idx,use_disk,native) }
+                }
             }
             let parsed = time.elapsed_ns()
             let v = initial(slots)

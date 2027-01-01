@@ -39,7 +39,7 @@ fn visit(root:str,py:bool,mut d:Folder) needs { WinIO } {
         if n=="." || n==".." { continue }
         if (flags & 1024)!=0 { return }
         if (flags & 16)!=0 {
-            if "|.git|.hg|.venv|venv|__pycache__|node_modules|vendor|dist|build|.next|.cache|coverage|.tox|target|site-packages|dist-packages|".contains("|$n|") { continue }
+            if excluded(n) { continue }
             d.children.push("$folder$n/")
         } else {
             if !py && n=="go.mod" { d.modules.push(folder.clone()) }
@@ -60,10 +60,7 @@ fn discover(root:str,py:bool,mut slots:Vec<Slot>,mut mods:Map<str,str>) -> bool 
             if !d.ok { return false }
             for p in d.modules {
                 let body=std.sys.Fs.read_text("$root/${p}go.mod") ?? ""
-                for ln in body.lines() {
-                    let s=ln.trim()
-                    if s.starts_with("module ") { mods.insert(p.clone(),s[7..s.len()].trim().replace("\"","")); break }
-                }
+                module_name(p,body,mut mods)
             }
             for p in move d.children { next.push(Folder {prefix:move p}) }
             for x in move d.files { slots.push(move x) }
