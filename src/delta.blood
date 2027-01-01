@@ -23,7 +23,7 @@ fn summarize(g: Links,groups: Map<str,Vec<str>>) -> str {
             body.push_str("C\t"); body.push_str(std.text.join(v,"\t")); body.push_byte(10)
         }
     }
-    body.to_str() ?? ""
+    std.bytes.Bytes.into_str(move body) ?? ""
 }
 fn routes(slots: Vec<Slot>) -> str {
     let net = network()
@@ -37,10 +37,12 @@ fn routes(slots: Vec<Slot>) -> str {
     }
     let body = std.bytes.Bytes.new()
     render(net,slots,mut body)
-    body.to_str() ?? ""
+    std.bytes.Bytes.into_str(move body) ?? ""
 }
 fn initial(slots: Vec<Slot>) -> View {
     let g = Links {dest:Map.new<str,Vec<str>>(),back:Map.new<str,Vec<str>>(),edges:Set.new<str>()}
+    g.dest.reserve(slots.len())
+    g.back.reserve(slots.len())
     for x in slots { add_edges(mut g,x) }
     let groups = Map.new<str,Vec<str>>()
     cycles(g,mut groups,Set.new<str>(),true)

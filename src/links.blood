@@ -51,15 +51,15 @@ fn jsfile(files: Set<str>, path: str, name: str) -> str {
 }
 struct Links { dest: Map<str,Vec<str>>, back: Map<str,Vec<str>>, edges: Set<str> }
 fn append(mut m: Map<str,Vec<str>>, k: str,v: str) {
-    let vs = m.remove(k) ?? []
-    vs.push(v.clone())
-    m.insert(k.clone(),move vs)
+    let index = m.ensure_str(k,[])
+    m.push_at(index,v.clone())
 }
 fn cycles(g: Links,mut groups: Map<str,Vec<str>>, changed: Set<str>, full: bool) {
     let seen = Set.new<str>()
     let order: Vec<str> = []
     let roots = if full { g.dest.keys_view().to_vec() } else { changed.items_view().to_vec() }
     for v in roots {
+        if seen.contains(v) { continue }
         let todo: Vec<(str,bool)> = [(v.clone(),false)]
         while !todo.is_empty() {
             let item = todo.pop() ?? ("",false)

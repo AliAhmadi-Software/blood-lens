@@ -3,13 +3,13 @@ namespace lens
 struct Part { body: str, targets: Vec<str>, api: Net }
 fn blank() -> Part { Part { body:"", targets:[], api:network() } }
 struct Layout { files: Set<str>, go: Map<str,str>, signature: str }
-fn layout(slots: Vec<Slot>, mods: Map<str,str>) -> Layout {
+fn layout(slots: Vec<Slot>, mods: Map<str,str>, fingerprint_layout:bool) -> Layout {
     let files = Set.new<str>()
     let go = Map.new<str,str>()
     let names = std.bytes.Bytes.new()
     for x in slots {
         let p = x.path
-        names.push_str(p); names.push_byte(0)
+        if fingerprint_layout { names.push_str(p); names.push_byte(0) }
         let _ = files.insert(p.clone())
         if x.lang == 1 {
             let folder = dir(p)
@@ -29,6 +29,7 @@ fn layout(slots: Vec<Slot>, mods: Map<str,str>) -> Layout {
             }
         }
     }
+    if !fingerprint_layout { return Layout { files:move files,go:move go,signature:"" } }
     for k in mods.keys_view() { names.push_str(k); names.push_byte(0); names.push_str(mods.get(k) ?? ""); names.push_byte(0) }
     Layout { files:move files,go:move go,signature:digest(names) }
 }
@@ -92,5 +93,5 @@ fn resolve(x: Slot, idx: Layout) -> Part {
             inspect(mut net,p,f,mut aliases,refs,mut constants)
         }
     }
-    Part { body:out.to_str() ?? "",targets:move g,api:move net }
+    Part { body:std.bytes.Bytes.into_str(move out) ?? "",targets:move g,api:move net }
 }

@@ -197,7 +197,7 @@ pub fn main() fails { std.sys.IoError } {
                 }
             }
             cache = Map.new<str,Slot>()
-            let idx = layout(slots,mods)
+            let idx = layout(slots,mods,keep || use_disk)
             idx.signature = "v6/${idx.signature}"
             if (keep || use_disk) && previous != idx.signature {
                 for x in mut slots { x.part = blank() }
